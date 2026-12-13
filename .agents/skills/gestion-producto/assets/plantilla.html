@@ -1,0 +1,411 @@
+<!doctype html>
+$marca
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>$nombre · Cuaderno de producto</title>
+  <style>
+    :root {
+      --tinta: #19213b;
+      --gris: #58647c;
+      --linea: #e2e6ef;
+      --azul: #424cd5;
+      --suave: #eff1ff;
+      --barra: 72px;
+      --margen: clamp(22px, 4vw, 72px);
+      font: 16px/1.65 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--tinta);
+      scroll-padding-top: calc(var(--barra) + 24px);
+    }
+    * { box-sizing: border-box }
+    body, h1, h2, h3, h4, p, ul, ol { margin: 0 }
+    body { overflow-wrap: anywhere }
+    a { color: var(--azul); text-underline-offset: 3px }
+    button, input { font: inherit; color: inherit }
+    button, summary { cursor: pointer }
+    :focus-visible { outline: 3px solid #6273ff; outline-offset: 3px }
+    h1:focus { outline: none }
+    .sr, .saltar:not(:focus) {
+      position: absolute; width: 1px; height: 1px; padding: 0;
+      overflow: hidden; white-space: nowrap; clip-path: inset(50%);
+    }
+    .saltar:focus { position: fixed; top: 10px; left: 10px; background: white; z-index: 8; padding: 8px }
+    .ancho { max-width: 1540px; margin: auto; padding-inline: var(--margen) }
+    .barra {
+      position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--linea);
+      background: white;
+    }
+    .barra > div, .marca, .acciones, button, .meta, .estado, .campo {
+      display: flex; align-items: center;
+    }
+    .barra > div { height: var(--barra); justify-content: space-between; gap: 16px }
+    .marca { gap: 14px; letter-spacing: -.5px; font-size: 18px; font-weight: 680; line-height: 1.15 }
+    .logo, .logo::before, .logo::after {
+      display: block; width: 25px; height: 18px; border-radius: 4px; background: #4a54df;
+    }
+    .logo { position: relative; transform: rotate(-32deg) skewX(23deg); margin: 0 5px 8px; flex: none }
+    .logo::before, .logo::after {
+      content: ""; position: absolute; inset: 0; top: 5px; left: -5px; z-index: -1;
+      background: #8790f7;
+    }
+    .logo::after { top: 10px; left: -10px; background: #c3c9ff; z-index: -2 }
+    .acciones { gap: 12px }
+    button {
+      background: white; padding: 8px 14px; gap: 10px; border: 1px solid #dfe3ed;
+      border-radius: 9px; font-size: 14px; font-weight: 550; line-height: 22px;
+    }
+    button:hover { border-color: #afb7d3; background: #f8f9ff }
+    .buscar { min-width: 220px; color: var(--gris); background: #f8f9fc; font-weight: 400 }
+    kbd { margin-left: auto; border: 1px solid var(--linea); padding: 0 7px; border-radius: 5px; background: white }
+    .lupa, .impresora, .hamburguesa { position: relative; display: inline-block; flex: none }
+    .lupa { width: 14px; height: 14px; border-radius: 50%; border: 1.7px solid currentColor; margin: 0 4px 3px 0 }
+    .lupa::after { content: ""; position: absolute; width: 7px; height: 2px; background: currentColor; top: 12px; left: 9px; transform: rotate(45deg) }
+    .impresora { height: 12px; width: 18px; border: 1.6px solid; border-radius: 3px }
+    .impresora::after, .impresora::before { content: ""; position: absolute; inset: auto 2px; border: 1.5px solid }
+    .impresora::before { height: 4px; top: -6px }
+    .impresora::after { height: 6px; bottom: -5px; background: white }
+    #abrir-menu { display: none }
+    .hamburguesa { width: 18px; height: 2px; background: currentColor; box-shadow: 0 6px, 0 -6px }
+    .distribucion { display: grid; grid-template-columns: clamp(225px, 20vw, 300px) minmax(0, 1fr) }
+    #lateral {
+      align-self: start; position: sticky; top: calc(var(--barra) + 1px);
+      height: calc(100dvh - var(--barra) - 1px); overflow: auto;
+      padding: 40px clamp(18px, 2vw, 38px) 25px 0; border-right: 1px solid var(--linea);
+    }
+    .producto { font-size: 23px; line-height: 1.2; letter-spacing: -.7px; font-weight: 690 }
+    .descripcion { margin: 10px 0 32px; font-size: 14px; color: var(--gris); line-height: 1.55 }
+    .etiqueta, aside h2, .base h3 {
+      font-size: 11px; font-weight: 700; color: var(--gris); letter-spacing: 1.2px; text-transform: uppercase;
+    }
+    .etiqueta { display: flex; justify-content: space-between; margin-bottom: 13px }
+    .etiqueta span { font-weight: 550; letter-spacing: .5px }
+    #fases { list-style: none; padding: 0 }
+    #fases li { position: relative; padding-block: 3px }
+    #fases a, .pendiente {
+      display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 530;
+      line-height: 1.35; padding: 12px 10px; border-radius: 10px; text-decoration: none; color: #39445f;
+    }
+    #fases a:hover { background: #f5f6fb }
+    #fases a[aria-current] { color: var(--azul); background: var(--suave); font-weight: 650 }
+    #fases li:not(:last-child)::after {
+      content: ""; position: absolute; border-left: 1px solid #dce1ed;
+      height: 30px; left: 23px; bottom: -15px;
+    }
+    .numero {
+      border: 1px solid #dbe0eb; background: white; color: var(--gris); font-size: 13px;
+      width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center;
+      flex: none; font-weight: 600;
+    }
+    .pendiente { color: #737e94 }
+    .pendiente .numero { border-style: dashed; color: #78849b }
+    .aprobada { --tono: #136b53; --fondo: #ddf5eb }
+    .revision { --tono: #835011; --fondo: #ffedc8 }
+    .bloqueada, .revalidar { --tono: #a33038; --fondo: #ffe4e4 }
+    .borrador { --tono: #434a70; --fondo: #e1e5f7 }
+    :is(.aprobada, .bloqueada, .revalidar, .revision) .numero {
+      color: var(--tono); background: var(--fondo); border-color: transparent;
+    }
+    [aria-current] .numero { color: white; background: var(--azul); border-color: transparent }
+    main { min-width: 0; padding: 36px 0 90px clamp(28px, 3.5vw, 58px) }
+    article + article { margin-top: 40px }
+    .js article { margin-top: 0 }
+    .portada {
+      isolation: isolate; overflow: hidden; position: relative; border-radius: 20px;
+      padding: clamp(28px, 3.2vw, 50px) 31% clamp(28px, 3.2vw, 50px) clamp(28px, 3.2vw, 50px);
+      background: linear-gradient(108deg, #f3f5ff 6%, #e8ebff 65%, #d8dffe);
+    }
+    .portada::before {
+      content: ""; position: absolute; inset: 0 0 0 48%; z-index: -2;
+      background: radial-gradient(#8b97ef 1px, transparent 1.3px) 0 0 / 15px 15px;
+      mask-image: linear-gradient(90deg, transparent, #0006);
+    }
+    .meta { gap: 11px; font-size: 14px; font-weight: 650; color: var(--azul) }
+    .meta > span:first-child { color: #8d98c9; font-weight: 400 }
+    .estado {
+      border-radius: 18px; padding: 4px 11px; color: var(--tono); background: var(--fondo);
+      font-weight: 600; font-size: 12px; line-height: 1.4; margin-left: 4px; gap: 6px;
+    }
+    .estado::before { content: ""; width: 6px; height: 6px; background: currentColor; border-radius: 50%; flex: none }
+    h1 { font-size: clamp(38px, 4.1vw, 62px); line-height: 1.08; letter-spacing: -.047em; margin: 17px 0 13px }
+    .portada p { color: #404b6c; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.5; max-width: 57ch }
+    .arte {
+      position: absolute; z-index: -1; width: 23%; max-width: 235px;
+      aspect-ratio: 1; right: 4%; top: 50%; transform: translateY(-50%);
+    }
+    .arte i, .arte b {
+      position: absolute; width: 70%; height: 70%; left: 15%; top: 28%;
+      border-radius: 12%; transform: scaleY(.58) rotate(45deg);
+      background: linear-gradient(135deg, #6478ff, #3540c9);
+      box-shadow: 4px 4px #3039b2, 15px 15px 30px #6573d349;
+    }
+    .arte i:nth-child(2) { top: 14%; background: linear-gradient(140deg, #c8d0ff, #7787ff); box-shadow: 4px 4px #5e6bec, 14px 14px 20px #394dd64d }
+    .arte i:nth-child(3) { top: 0; background: linear-gradient(110deg, #fff, #f3f6ff); box-shadow: 4px 4px #b6c1ff, 12px 12px 19px #394dd62e }
+    .arte b {
+      top: 9%; width: 46%; height: 47%; left: 27%; border-radius: 0; box-shadow: none;
+      background: linear-gradient(#4858e7, #4858e7) 0 8% / 39% 12% no-repeat,
+        linear-gradient(#bcc7ff, #bcc7ff) 0 44% / 100% 7% no-repeat,
+        linear-gradient(#bcc7ff, #bcc7ff) 0 64% / 100% 7% no-repeat,
+        linear-gradient(#bcc7ff, #bcc7ff) 0 84% / 65% 7% no-repeat;
+    }
+    .lectura {
+      margin: 38px 0 0; display: grid; align-items: start;
+      grid-template-columns: minmax(0,1fr) minmax(170px,21%); gap: clamp(30px, 4vw, 72px);
+    }
+    .texto { min-width: 0; grid-area: 1 / 1; color: #353f56; font-size: 16px; line-height: 1.72 }
+    .texto h2, .texto h3, .texto h4 { color: var(--tinta); line-height: 1.3; letter-spacing: -.03em }
+    .texto h2 { font-size: clamp(23px, 1.8vw, 29px); margin: 38px 0 14px }
+    .texto h2:not(:first-child) { border-top: 1px solid var(--linea); padding-top: 30px }
+    .texto > :first-child { margin-top: 0 }
+    .texto h3 { font-size: 20px; margin: 25px 0 10px }
+    .texto h4 { font-size: 17px; margin: 20px 0 8px }
+    .texto p, .texto ul, .texto ol { margin-bottom: 15px }
+    .texto ul, .texto ol { padding-left: 22px }
+    .texto li { margin-bottom: 7px; padding-left: 4px }
+    .texto li::marker { color: var(--azul); font-weight: 650 }
+    strong { color: var(--tinta); font-weight: 650 }
+    code { background: #f0f2fc; color: #36449b; padding: .18em .36em; font-size: .88em; border-radius: 5px }
+    .tabla { overflow-x: auto; border: 1px solid var(--linea); border-radius: 12px; margin: 18px 0 24px }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.55; overflow-wrap: break-word }
+    td, th { text-align: left; vertical-align: top; padding: 13px 15px; min-width: 9em }
+    td:first-child, th:first-child { min-width: 8em }
+    td { border-top: 1px solid var(--linea) }
+    th { background: #f5f7fc; font-weight: 650; color: #394465 }
+    aside { grid-column: 2; position: sticky; top: calc(var(--barra) + 28px); max-height: calc(100dvh - var(--barra) - 45px); overflow: auto }
+    aside nav { padding-top: 6px }
+    aside h2 { margin-bottom: 13px }
+    aside a { display: block; font-size: 14px; color: var(--gris); padding: 7px 0 7px 14px; line-height: 1.4; border-left: 2px solid var(--linea); text-decoration: none }
+    aside a:hover, aside a[aria-current] { color: var(--azul); border-color: var(--azul) }
+    aside a[aria-current] { font-weight: 600 }
+    .base { font-size: 13px; line-height: 1.55; color: var(--gris) }
+    .base h3 { margin: 26px 0 7px }
+    .aviso { padding: 14px 18px; border-radius: 10px; margin-top: 22px; background: #fff3e1 }
+    details { margin-top: 24px; border-top: 1px solid var(--linea); padding-top: 16px }
+    summary { color: var(--azul); font-weight: 600; margin-bottom: 15px }
+    dialog { margin: 12vh auto; width: min(94vw, 610px); max-height: 75dvh; padding: 0; border: 0; border-radius: 16px; color: var(--tinta); box-shadow: 0 18px 90px #20295730 }
+    dialog::backdrop { background: #121b3866 }
+    .campo { padding: 16px 21px; gap: 12px; border-bottom: 1px solid var(--linea) }
+    .campo input { border: 0; outline: none; min-width: 0; flex: 1; font-size: 17px }
+    .campo button { padding: 4px 9px; line-height: 1.2; font-size: 19px; color: var(--gris) }
+    #resultados { padding: 10px }
+    #resultados a, #resultados p { display: block; text-decoration: none; padding: 12px 16px; border-radius: 10px }
+    #resultados a:hover { background: var(--suave) }
+    #resultados span { display: block; font-size: 14px; color: var(--gris) }
+    html:not(.js) .acciones { display: none }
+    @media (max-width: 1120px) {
+      .lectura { display: flex; flex-direction: column-reverse; gap: 14px; margin-top: 28px }
+      .texto, aside { width: 100% }
+      aside { position: static; max-height: none }
+      aside nav { display: none }
+      .base h3 { margin-top: 10px }
+    }
+    @media (max-width: 820px) {
+      :root { --barra: 62px; --margen: 20px }
+      .distribucion { display: block }
+      #lateral { position: static; height: auto; border: 0; padding: 22px 0 }
+      .js #lateral {
+        display: none; position: fixed; top: calc(var(--barra) + 1px); left: 0; width: 100%;
+        background: white; z-index: 4; padding: 24px; box-shadow: 0 24px 32px #19213b21;
+        max-height: calc(100dvh - var(--barra) - 1px);
+      }
+      .js #lateral.abierto { display: block }
+      .js #abrir-menu { display: flex }
+      .barra > div, .acciones { gap: 8px }
+      .marca { flex: 1; font-size: 16px }
+      .logo, .marca .marca-larga, .acciones .texto-boton, kbd { display: none }
+      .marca-movil { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+      button { min-width: 0; height: 40px; width: 40px; padding: 0; justify-content: center; border: none }
+      .buscar { background: white; min-width: 0; color: var(--tinta) }
+      main { padding: 22px 0 60px }
+      .portada { padding: 26px 30% 26px 25px }
+    }
+    @media (min-width: 821px) { .marca-movil { display: none } }
+    @media screen and (max-width: 550px) {
+      :root { --margen: 16px }
+      .portada { padding: 24px 20px; border-radius: 15px }
+      .arte { display: none }
+      .portada p { font-size: 16px }
+      h1 { font-size: clamp(29px, 8.5vw, 35px) }
+      .meta { gap: 8px; font-size: 13px }
+      .texto { font-size: 16px }
+      .texto h2:not(:first-child) { margin-top: 26px; padding-top: 24px }
+      table, tbody, tr, td { display: block }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+      tr { padding: 14px 16px }
+      tr + tr { border-top: 1px solid var(--linea) }
+      td { font-size: 15px; padding: 0; border: 0 }
+      td + td { margin-top: 12px }
+      td::before {
+        content: attr(data-campo); display: block; color: var(--gris);
+        font-size: 12px; font-weight: 650; margin-bottom: 3px;
+      }
+    }
+    @media print {
+      :root { font: 11pt/1.5 sans-serif }
+      .barra, #lateral .etiqueta, #fases, aside nav, .arte, dialog, .saltar, details { display: none !important }
+      #lateral { display: block !important; height: auto; position: static; border: 0; padding: 0 }
+      .distribucion, .lectura, aside, article[hidden] { display: block !important }
+      article + article { break-before: page }
+      .ancho, main, .portada, .lectura { padding: 0; margin: 0 }
+      .portada { background: none; margin-bottom: 14px }
+      aside { position: static; max-height: none; overflow: visible; margin-bottom: 18px }
+      .texto, .portada p { font-size: 11pt }
+      h1 { font-size: 26pt }
+      h2, h3, h4 { break-after: avoid }
+      .tabla { overflow: visible; border-radius: 0 }
+      table { font-size: 9pt; table-layout: fixed; overflow-wrap: anywhere }
+      td, th, td:first-child, th:first-child { min-width: 0; padding: 5px }
+      tr { break-inside: avoid }
+    }
+  </style>
+</head>
+<body data-actual="$actual">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="barra">
+    <div class="ancho">
+      <button id="abrir-menu" aria-label="Fases del producto" aria-controls="lateral" aria-expanded="false"><span class="hamburguesa"></span></button>
+      <div class="marca"><span class="logo"></span><span class="marca-larga">Cuaderno de producto</span><span class="marca-movil">$nombre</span></div>
+      <div class="acciones">
+        <button class="buscar" aria-label="Buscar en el producto"><span class="lupa"></span><span class="texto-boton">Buscar en el producto</span><kbd>/</kbd></button>
+        <button id="imprimir" aria-label="Imprimir todas las fases"><span class="impresora"></span><span class="texto-boton">Imprimir</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="ancho distribucion">
+    <nav id="lateral" aria-label="Fases del producto">
+      <p class="producto">$nombre</p>
+      <p class="descripcion">$descripcion</p>
+      <div class="etiqueta">Fases del producto <span aria-label="$total de 7 documentadas">$total / 7</span></div>
+      <ol id="fases">$menu</ol>
+    </nav>
+    <main id="contenido" tabindex="-1">$paginas</main>
+  </div>
+  <dialog aria-label="Buscar en el producto">
+    <div class="campo">
+      <span class="lupa"></span>
+      <input type="search" aria-label="Buscar" placeholder="Buscar por texto o identificador" autofocus>
+      <button aria-label="Cerrar búsqueda">×</button>
+    </div>
+    <div id="resultados" aria-live="polite"></div>
+  </dialog>
+  <script>
+    const buscar = document.querySelector("dialog");
+    const campo = buscar.querySelector("input");
+    const resultados = document.getElementById("resultados");
+    const menu = document.getElementById("abrir-menu");
+    const lateral = document.getElementById("lateral");
+    const fases = Array.from(document.querySelectorAll("article"));
+    const enlaces = document.querySelectorAll("#fases a");
+    let faseVisible;
+
+    function mostrarMenu(abierto) {
+      lateral.classList.toggle("abierto", abierto);
+      menu.setAttribute("aria-expanded", String(abierto));
+    }
+
+    function marcarSeccion() {
+      const indice = Array.from(faseVisible.querySelectorAll("aside a"));
+      const actual = indice.filter(a => document.getElementById(a.hash.slice(1)).getBoundingClientRect().top <= 130).pop() || indice[0];
+      for (const enlace of indice) {
+        if (enlace === actual) enlace.setAttribute("aria-current", "location");
+        else enlace.removeAttribute("aria-current");
+      }
+    }
+
+    function navegar() {
+      const destino = document.getElementById(location.hash.slice(1));
+      if (destino === document.querySelector("main")) {
+        destino.focus();
+        return;
+      }
+      faseVisible = destino?.closest("article") || document.getElementById(document.body.dataset.actual);
+      for (const fase of fases) fase.hidden = fase !== faseVisible;
+      for (const enlace of enlaces) {
+        if (enlace.hash === "#" + faseVisible.id) enlace.setAttribute("aria-current", "page");
+        else enlace.removeAttribute("aria-current");
+      }
+      if (destino && destino !== faseVisible && faseVisible.contains(destino)) {
+        destino.scrollIntoView();
+        destino.tabIndex = -1;
+        destino.focus({preventScroll: true});
+      } else {
+        window.scrollTo(0, 0);
+        if (destino) faseVisible.querySelector("h1").focus({preventScroll: true});
+      }
+      marcarSeccion();
+    }
+
+    function normalizar(texto) {
+      return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function filtrar() {
+      const termino = normalizar(campo.value.trim());
+      resultados.replaceChildren();
+      for (const fase of fases) {
+        const titulo = fase.id.toUpperCase() + " · " + fase.querySelector("h1").textContent;
+        const bloques = fase.querySelectorAll(".portada p, .aviso, .base, .texto > :not(details)");
+        const bloque = Array.from(bloques).find(nodo => normalizar(nodo.innerText || nodo.textContent).includes(termino));
+        if (!bloque && !normalizar(titulo).includes(termino)) continue;
+        const enlace = document.createElement("a");
+        enlace.textContent = titulo;
+        let seccion = bloque;
+        while (seccion && !seccion.id) seccion = seccion.previousElementSibling;
+        enlace.href = "#" + (seccion?.id || fase.id);
+        const cita = document.createElement("span");
+        const texto = (bloque?.textContent || fase.querySelector(".portada p").textContent).trim();
+        const inicio = Math.max(0, normalizar(texto).indexOf(termino) - 40);
+        cita.textContent = (inicio ? "… " : "") + texto.slice(inicio, inicio + 130) + (texto.length > inicio + 130 ? "…" : "");
+        enlace.append(cita);
+        resultados.append(enlace);
+      }
+      if (!resultados.children.length) {
+        const vacio = document.createElement("p");
+        vacio.textContent = "Sin coincidencias en las fases disponibles.";
+        resultados.append(vacio);
+      }
+    }
+
+    function abrirBusqueda() {
+      mostrarMenu(false);
+      campo.value = "";
+      filtrar();
+      buscar.showModal();
+    }
+
+    menu.addEventListener("click", () => mostrarMenu(!lateral.classList.contains("abierto")));
+    document.querySelector(".buscar").addEventListener("click", abrirBusqueda);
+    document.getElementById("imprimir").addEventListener("click", () => window.print());
+    buscar.querySelector("button").addEventListener("click", () => buscar.close());
+    campo.addEventListener("input", filtrar);
+    document.addEventListener("keydown", evento => {
+      if (evento.key === "Escape") {
+        mostrarMenu(false);
+        if (buscar.open) {
+          evento.preventDefault();
+          buscar.close();
+        }
+      }
+      if (evento.key === "/" && !buscar.open && !evento.metaKey && !evento.ctrlKey) {
+        evento.preventDefault();
+        abrirBusqueda();
+      }
+      if (evento.key === "Enter" && evento.target === campo) resultados.querySelector("a")?.click();
+    });
+    document.addEventListener("click", evento => {
+      const enlace = evento.target.closest("a");
+      if (enlace) {
+        if (buscar.open) buscar.close();
+        mostrarMenu(false);
+        if (enlace.hash && enlace.hash === location.hash) navegar();
+      } else if (!lateral.contains(evento.target) && !menu.contains(evento.target)) {
+        mostrarMenu(false);
+      }
+    });
+    window.addEventListener("hashchange", navegar);
+    window.addEventListener("scroll", marcarSeccion, {passive: true});
+    document.documentElement.classList.add("js");
+    navegar();
+  </script>
+</body>
+</html>

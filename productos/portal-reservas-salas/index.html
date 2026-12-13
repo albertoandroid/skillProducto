@@ -1,0 +1,760 @@
+<!doctype html>
+<!-- gestion-producto: web generada -->
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Portal de reservas de salas de reunión · Cuaderno de producto</title>
+  <script>
+    const claveTema = "portal-reservas-salas.tema";
+    const temaSistema = matchMedia("(prefers-color-scheme: dark)");
+    let temaElegido;
+    try { temaElegido = localStorage.getItem(claveTema); } catch {}
+
+    function aplicarTema() {
+      const oscuro = temaElegido === "oscuro" || (temaElegido !== "claro" && temaSistema.matches);
+      document.documentElement.dataset.tema = oscuro ? "oscuro" : "claro";
+      document.getElementById("tema")?.setAttribute("aria-pressed", String(oscuro));
+    }
+
+    aplicarTema();
+  </script>
+  <style>
+    :root {
+      --tinta: #19213b;
+      --gris: #58647c;
+      --linea: #e2e6ef;
+      --azul: #424cd5;
+      --suave: #eff1ff;
+      --barra: 72px;
+      --margen: clamp(22px, 4vw, 72px);
+      font: 16px/1.65 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: var(--tinta);
+      scroll-padding-top: calc(var(--barra) + 24px);
+    }
+    * { box-sizing: border-box }
+    body, h1, h2, h3, h4, p, ul, ol { margin: 0 }
+    body { overflow-wrap: anywhere }
+    a { color: var(--azul); text-underline-offset: 3px }
+    button, input { font: inherit; color: inherit }
+    button, summary { cursor: pointer }
+    :focus-visible { outline: 3px solid #6273ff; outline-offset: 3px }
+    h1:focus { outline: none }
+    .sr, .saltar:not(:focus) {
+      position: absolute; width: 1px; height: 1px; padding: 0;
+      overflow: hidden; white-space: nowrap; clip-path: inset(50%);
+    }
+    .saltar:focus { position: fixed; top: 10px; left: 10px; background: white; z-index: 8; padding: 8px }
+    .ancho { max-width: 1540px; margin: auto; padding-inline: var(--margen) }
+    .barra {
+      position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--linea);
+      background: white;
+    }
+    .barra > div, .marca, .acciones, button, .meta, .estado, .campo {
+      display: flex; align-items: center;
+    }
+    .barra > div { height: var(--barra); justify-content: space-between; gap: 16px }
+    .marca { gap: 14px; letter-spacing: -.5px; font-size: 18px; font-weight: 680; line-height: 1.15 }
+    .logo, .logo::before, .logo::after {
+      display: block; width: 25px; height: 18px; border-radius: 4px; background: #4a54df;
+    }
+    .logo { position: relative; transform: rotate(-32deg) skewX(23deg); margin: 0 5px 8px; flex: none }
+    .logo::before, .logo::after {
+      content: ""; position: absolute; inset: 0; top: 5px; left: -5px; z-index: -1;
+      background: #8790f7;
+    }
+    .logo::after { top: 10px; left: -10px; background: #c3c9ff; z-index: -2 }
+    .acciones { gap: 12px }
+    button {
+      background: white; padding: 8px 14px; gap: 10px; border: 1px solid #dfe3ed;
+      border-radius: 9px; font-size: 14px; font-weight: 550; line-height: 22px;
+    }
+    button:hover { border-color: #afb7d3; background: #f8f9ff }
+    .buscar { min-width: 220px; color: var(--gris); background: #f8f9fc; font-weight: 400 }
+    kbd { margin-left: auto; border: 1px solid var(--linea); padding: 0 7px; border-radius: 5px; background: white }
+    .lupa, .impresora, .hamburguesa { position: relative; display: inline-block; flex: none }
+    .lupa { width: 14px; height: 14px; border-radius: 50%; border: 1.7px solid currentColor; margin: 0 4px 3px 0 }
+    .lupa::after { content: ""; position: absolute; width: 7px; height: 2px; background: currentColor; top: 12px; left: 9px; transform: rotate(45deg) }
+    .impresora { height: 12px; width: 18px; border: 1.6px solid; border-radius: 3px }
+    .impresora::after, .impresora::before { content: ""; position: absolute; inset: auto 2px; border: 1.5px solid }
+    .impresora::before { height: 4px; top: -6px }
+    .impresora::after { height: 6px; bottom: -5px; background: white }
+    #abrir-menu { display: none }
+    .hamburguesa { width: 18px; height: 2px; background: currentColor; box-shadow: 0 6px, 0 -6px }
+    .distribucion { display: grid; grid-template-columns: clamp(225px, 20vw, 300px) minmax(0, 1fr) }
+    #lateral {
+      align-self: start; position: sticky; top: calc(var(--barra) + 1px);
+      height: calc(100dvh - var(--barra) - 1px); overflow: auto;
+      padding: 40px clamp(18px, 2vw, 38px) 25px 0; border-right: 1px solid var(--linea);
+    }
+    .producto { font-size: 23px; line-height: 1.2; letter-spacing: -.7px; font-weight: 690 }
+    .descripcion { margin: 10px 0 32px; font-size: 14px; color: var(--gris); line-height: 1.55 }
+    .etiqueta, aside h2, .base h3 {
+      font-size: 11px; font-weight: 700; color: var(--gris); letter-spacing: 1.2px; text-transform: uppercase;
+    }
+    .etiqueta { display: flex; justify-content: space-between; margin-bottom: 13px }
+    .etiqueta span { font-weight: 550; letter-spacing: .5px }
+    #fases { list-style: none; padding: 0 }
+    #fases li { position: relative; padding-block: 3px }
+    #fases a, .pendiente {
+      display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 530;
+      line-height: 1.35; padding: 12px 10px; border-radius: 10px; text-decoration: none; color: #39445f;
+    }
+    #fases a:hover { background: #f5f6fb }
+    #fases a[aria-current] { color: var(--azul); background: var(--suave); font-weight: 650 }
+    #fases li:not(:last-child)::after {
+      content: ""; position: absolute; border-left: 1px solid #dce1ed;
+      height: 30px; left: 23px; bottom: -15px;
+    }
+    .numero {
+      border: 1px solid #dbe0eb; background: white; color: var(--gris); font-size: 13px;
+      width: 27px; height: 27px; border-radius: 50%; display: grid; place-items: center;
+      flex: none; font-weight: 600;
+    }
+    .pendiente { color: #737e94 }
+    .pendiente .numero { border-style: dashed; color: #78849b }
+    .aprobada { --tono: #136b53; --fondo: #ddf5eb }
+    .revision { --tono: #835011; --fondo: #ffedc8 }
+    .bloqueada, .revalidar { --tono: #a33038; --fondo: #ffe4e4 }
+    .borrador { --tono: #434a70; --fondo: #e1e5f7 }
+    :is(.aprobada, .bloqueada, .revalidar, .revision) .numero {
+      color: var(--tono); background: var(--fondo); border-color: transparent;
+    }
+    [aria-current] .numero { color: white; background: var(--azul); border-color: transparent }
+    main { min-width: 0; padding: 36px 0 90px clamp(28px, 3.5vw, 58px) }
+    article + article { margin-top: 40px }
+    .js article { margin-top: 0 }
+    .portada {
+      isolation: isolate; overflow: hidden; position: relative; border-radius: 20px;
+      padding: clamp(28px, 3.2vw, 50px) 31% clamp(28px, 3.2vw, 50px) clamp(28px, 3.2vw, 50px);
+      background: linear-gradient(108deg, #f3f5ff 6%, #e8ebff 65%, #d8dffe);
+    }
+    .portada::before {
+      content: ""; position: absolute; inset: 0 0 0 48%; z-index: -2;
+      background: radial-gradient(#8b97ef 1px, transparent 1.3px) 0 0 / 15px 15px;
+      mask-image: linear-gradient(90deg, transparent, #0006);
+    }
+    .meta { gap: 11px; font-size: 14px; font-weight: 650; color: var(--azul) }
+    .meta > span:first-child { color: #8d98c9; font-weight: 400 }
+    .estado {
+      border-radius: 18px; padding: 4px 11px; color: var(--tono); background: var(--fondo);
+      font-weight: 600; font-size: 12px; line-height: 1.4; margin-left: 4px; gap: 6px;
+    }
+    .estado::before { content: ""; width: 6px; height: 6px; background: currentColor; border-radius: 50%; flex: none }
+    h1 { font-size: clamp(38px, 4.1vw, 62px); line-height: 1.08; letter-spacing: -.047em; margin: 17px 0 13px }
+    .portada p { color: #404b6c; font-size: clamp(17px, 1.35vw, 21px); line-height: 1.5; max-width: 57ch }
+    .arte {
+      position: absolute; z-index: -1; width: 23%; max-width: 235px;
+      aspect-ratio: 1; right: 4%; top: 50%; transform: translateY(-50%);
+    }
+    .arte i, .arte b {
+      position: absolute; width: 70%; height: 70%; left: 15%; top: 28%;
+      border-radius: 12%; transform: scaleY(.58) rotate(45deg);
+      background: linear-gradient(135deg, #6478ff, #3540c9);
+      box-shadow: 4px 4px #3039b2, 15px 15px 30px #6573d349;
+    }
+    .arte i:nth-child(2) { top: 14%; background: linear-gradient(140deg, #c8d0ff, #7787ff); box-shadow: 4px 4px #5e6bec, 14px 14px 20px #394dd64d }
+    .arte i:nth-child(3) { top: 0; background: linear-gradient(110deg, #fff, #f3f6ff); box-shadow: 4px 4px #b6c1ff, 12px 12px 19px #394dd62e }
+    .arte b {
+      top: 9%; width: 46%; height: 47%; left: 27%; border-radius: 0; box-shadow: none;
+      background: linear-gradient(#4858e7, #4858e7) 0 8% / 39% 12% no-repeat,
+        linear-gradient(#bcc7ff, #bcc7ff) 0 44% / 100% 7% no-repeat,
+        linear-gradient(#bcc7ff, #bcc7ff) 0 64% / 100% 7% no-repeat,
+        linear-gradient(#bcc7ff, #bcc7ff) 0 84% / 65% 7% no-repeat;
+    }
+    .lectura {
+      margin: 38px 0 0; display: grid; align-items: start;
+      grid-template-columns: minmax(0,1fr) minmax(170px,21%); gap: clamp(30px, 4vw, 72px);
+    }
+    .texto { min-width: 0; grid-area: 1 / 1; color: #353f56; font-size: 16px; line-height: 1.72 }
+    .texto h2, .texto h3, .texto h4 { color: var(--tinta); line-height: 1.3; letter-spacing: -.03em }
+    .texto h2 { font-size: clamp(23px, 1.8vw, 29px); margin: 38px 0 14px }
+    .texto h2:not(:first-child) { border-top: 1px solid var(--linea); padding-top: 30px }
+    .texto > :first-child { margin-top: 0 }
+    .texto h3 { font-size: 20px; margin: 25px 0 10px }
+    .texto h4 { font-size: 17px; margin: 20px 0 8px }
+    .texto p, .texto ul, .texto ol { margin-bottom: 15px }
+    .texto ul, .texto ol { padding-left: 22px }
+    .texto li { margin-bottom: 7px; padding-left: 4px }
+    .texto li::marker { color: var(--azul); font-weight: 650 }
+    strong { color: var(--tinta); font-weight: 650 }
+    code { background: #f0f2fc; color: #36449b; padding: .18em .36em; font-size: .88em; border-radius: 5px }
+    .tabla { overflow-x: auto; border: 1px solid var(--linea); border-radius: 12px; margin: 18px 0 24px }
+    table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.55; overflow-wrap: break-word }
+    td, th { text-align: left; vertical-align: top; padding: 13px 15px; min-width: 9em }
+    td:first-child, th:first-child { min-width: 8em }
+    td { border-top: 1px solid var(--linea) }
+    th { background: #f5f7fc; font-weight: 650; color: #394465 }
+    aside { grid-column: 2; position: sticky; top: calc(var(--barra) + 28px); max-height: calc(100dvh - var(--barra) - 45px); overflow: auto }
+    aside nav { padding-top: 6px }
+    aside h2 { margin-bottom: 13px }
+    aside a { display: block; font-size: 14px; color: var(--gris); padding: 7px 0 7px 14px; line-height: 1.4; border-left: 2px solid var(--linea); text-decoration: none }
+    aside a:hover, aside a[aria-current] { color: var(--azul); border-color: var(--azul) }
+    aside a[aria-current] { font-weight: 600 }
+    .base { font-size: 13px; line-height: 1.55; color: var(--gris) }
+    .base h3 { margin: 26px 0 7px }
+    .aviso { padding: 14px 18px; border-radius: 10px; margin-top: 22px; background: #fff3e1 }
+    details { margin-top: 24px; border-top: 1px solid var(--linea); padding-top: 16px }
+    summary { color: var(--azul); font-weight: 600; margin-bottom: 15px }
+    dialog { margin: 12vh auto; width: min(94vw, 610px); max-height: 75dvh; padding: 0; border: 0; border-radius: 16px; color: var(--tinta); box-shadow: 0 18px 90px #20295730 }
+    dialog::backdrop { background: #121b3866 }
+    .campo { padding: 16px 21px; gap: 12px; border-bottom: 1px solid var(--linea) }
+    .campo input { border: 0; outline: none; min-width: 0; flex: 1; font-size: 17px }
+    .campo button { padding: 4px 9px; line-height: 1.2; font-size: 19px; color: var(--gris) }
+    #resultados { padding: 10px }
+    #resultados a, #resultados p { display: block; text-decoration: none; padding: 12px 16px; border-radius: 10px }
+    #resultados a:hover { background: var(--suave) }
+    #resultados span { display: block; font-size: 14px; color: var(--gris) }
+    html:not(.js) .acciones { display: none }
+    @media (max-width: 1120px) {
+      .lectura { display: flex; flex-direction: column-reverse; gap: 14px; margin-top: 28px }
+      .texto, aside { width: 100% }
+      aside { position: static; max-height: none }
+      aside nav { display: none }
+      .base h3 { margin-top: 10px }
+    }
+    @media (max-width: 820px) {
+      :root { --barra: 62px; --margen: 20px }
+      .distribucion { display: block }
+      #lateral { position: static; height: auto; border: 0; padding: 22px 0 }
+      .js #lateral {
+        display: none; position: fixed; top: calc(var(--barra) + 1px); left: 0; width: 100%;
+        background: white; z-index: 4; padding: 24px; box-shadow: 0 24px 32px #19213b21;
+        max-height: calc(100dvh - var(--barra) - 1px);
+      }
+      .js #lateral.abierto { display: block }
+      .js #abrir-menu { display: flex }
+      .barra > div, .acciones { gap: 8px }
+      .marca { flex: 1; font-size: 16px }
+      .logo, .marca .marca-larga, .acciones .texto-boton, kbd { display: none }
+      .marca-movil { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
+      button { min-width: 0; height: 40px; width: 40px; padding: 0; justify-content: center; border: none }
+      .buscar { background: white; min-width: 0; color: var(--tinta) }
+      main { padding: 22px 0 60px }
+      .portada { padding: 26px 30% 26px 25px }
+    }
+    @media (min-width: 821px) { .marca-movil { display: none } }
+    @media screen and (max-width: 550px) {
+      :root { --margen: 16px }
+      .portada { padding: 24px 20px; border-radius: 15px }
+      .arte { display: none }
+      .portada p { font-size: 16px }
+      h1 { font-size: clamp(29px, 8.5vw, 35px) }
+      .meta { gap: 8px; font-size: 13px }
+      .texto { font-size: 16px }
+      .texto h2:not(:first-child) { margin-top: 26px; padding-top: 24px }
+      table, tbody, tr, td { display: block }
+      thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+      tr { padding: 14px 16px }
+      tr + tr { border-top: 1px solid var(--linea) }
+      td { font-size: 15px; padding: 0; border: 0 }
+      td + td { margin-top: 12px }
+      td::before {
+        content: attr(data-campo); display: block; color: var(--gris);
+        font-size: 12px; font-weight: 650; margin-bottom: 3px;
+      }
+    }
+    @media print {
+      :root { font: 11pt/1.5 sans-serif }
+      .barra, #lateral .etiqueta, #fases, aside nav, .arte, dialog, .saltar, details { display: none !important }
+      #lateral { display: block !important; height: auto; position: static; border: 0; padding: 0 }
+      .distribucion, .lectura, aside, article[hidden] { display: block !important }
+      article + article { break-before: page }
+      .ancho, main, .portada, .lectura { padding: 0; margin: 0 }
+      .portada { background: none; margin-bottom: 14px }
+      aside { position: static; max-height: none; overflow: visible; margin-bottom: 18px }
+      .texto, .portada p { font-size: 11pt }
+      h1 { font-size: 26pt }
+      h2, h3, h4 { break-after: avoid }
+      .tabla { overflow: visible; border-radius: 0 }
+      table { font-size: 9pt; table-layout: fixed; overflow-wrap: anywhere }
+      td, th, td:first-child, th:first-child { min-width: 0; padding: 5px }
+      tr { break-inside: avoid }
+    }
+    #tema .luna {
+      display: inline-block; width: 18px; height: 18px; border-radius: 50%;
+      box-shadow: inset 6px -3px currentColor; transform: rotate(-15deg);
+    }
+    @media screen {
+      :root[data-tema="oscuro"] {
+        color-scheme: dark;
+        --tinta: #edf1fc; --gris: #b6c1d9; --linea: #35425b;
+        --azul: #aeb9ff; --suave: #293459;
+        --panel: #182135; --elevado: #222e46;
+        background: #101725;
+      }
+      [data-tema="oscuro"] :is(.barra, button, kbd, dialog, .saltar:focus, .numero, .impresora::after),
+      html.js[data-tema="oscuro"] #lateral { background-color: var(--panel); border-color: var(--linea) }
+      [data-tema="oscuro"] :is(.buscar, th, code) { background: var(--elevado); color: var(--tinta) }
+      [data-tema="oscuro"] .campo input { background: transparent }
+      [data-tema="oscuro"] :is(button:hover, #fases a:hover) { background: var(--suave) }
+      [data-tema="oscuro"] #fases a { color: var(--gris) }
+      [data-tema="oscuro"] #fases a[aria-current] { color: var(--azul); background: var(--suave) }
+      [data-tema="oscuro"] #fases li::after { border-color: var(--linea) }
+      [data-tema="oscuro"] .aprobada { --tono: #8de5c3; --fondo: #173c35 }
+      [data-tema="oscuro"] .revision { --tono: #f5cd89; --fondo: #47371e }
+      [data-tema="oscuro"] :is(.bloqueada, .revalidar) { --tono: #ffafb5; --fondo: #492731 }
+      [data-tema="oscuro"] .borrador { --tono: #d3d9fa; --fondo: #343a56 }
+      [data-tema="oscuro"] #fases a .numero { background: var(--fondo); color: var(--tono) }
+      [data-tema="oscuro"] #fases [aria-current] .numero { background: var(--azul); color: #141d38 }
+      [data-tema="oscuro"] .portada { background: linear-gradient(108deg, #1d2841, #29355a 65%, #354470) }
+      [data-tema="oscuro"] :is(.texto, .portada p) { color: #ced7eb }
+      [data-tema="oscuro"] .aviso { background: #47371e }
+      [data-tema="oscuro"] dialog::backdrop { background: #070b17b3 }
+      [data-tema="oscuro"] :focus-visible { outline-color: #b3c4ff }
+      #tema[aria-pressed="true"] { color: var(--azul); background: var(--suave) }
+    }
+  </style>
+</head>
+<body data-actual="p7">
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  <header class="barra">
+    <div class="ancho">
+      <button id="abrir-menu" aria-label="Fases del producto" aria-controls="lateral" aria-expanded="false"><span class="hamburguesa"></span></button>
+      <div class="marca"><span class="logo"></span><span class="marca-larga">Cuaderno de producto</span><span class="marca-movil">Portal de reservas de salas de reunión</span></div>
+      <div class="acciones">
+        <button id="tema" type="button" aria-label="Modo oscuro" aria-pressed="false" title="Modo oscuro"><span class="luna" aria-hidden="true"></span><span class="texto-boton">Modo oscuro</span></button>
+        <button class="buscar" aria-label="Buscar en el producto"><span class="lupa"></span><span class="texto-boton">Buscar en el producto</span><kbd>/</kbd></button>
+        <button id="imprimir" aria-label="Imprimir todas las fases"><span class="impresora"></span><span class="texto-boton">Imprimir</span></button>
+      </div>
+    </div>
+  </header>
+  <div class="ancho distribucion">
+    <nav id="lateral" aria-label="Fases del producto">
+      <p class="producto">Portal de reservas de salas de reunión</p>
+      <p class="descripcion">Consulta de disponibilidad y reserva de salas por los empleados.</p>
+      <div class="etiqueta">Fases del producto <span aria-label="7 de 7 documentadas">7 / 7</span></div>
+      <ol id="fases"><li><a href="#p1" class="aprobada" title="Aprobada"><span class="numero">1</span>Visión<span class="sr">, aprobada</span></a></li>
+<li><a href="#p2" class="aprobada" title="Aprobada"><span class="numero">2</span>Descubrimiento<span class="sr">, aprobada</span></a></li>
+<li><a href="#p3" class="aprobada" title="Aprobada"><span class="numero">3</span>PRD<span class="sr">, aprobada</span></a></li>
+<li><a href="#p4" class="aprobada" title="Aprobada"><span class="numero">4</span>Backlog candidato<span class="sr">, aprobada</span></a></li>
+<li><a href="#p5" class="aprobada" title="Aprobada"><span class="numero">5</span>Priorización<span class="sr">, aprobada</span></a></li>
+<li><a href="#p6" class="aprobada" title="Aprobada"><span class="numero">6</span>MVP<span class="sr">, aprobada</span></a></li>
+<li><a href="#p7" class="aprobada" title="Aprobada"><span class="numero">7</span>Plan de ejecución<span class="sr">, aprobada</span></a></li></ol>
+    </nav>
+    <main id="contenido" tabindex="-1">
+    <article id="p1" aria-labelledby="titulo-P1">
+      <header class="portada">
+        <div class="meta">P1 <span>/</span> v1
+          <span class="estado aprobada">Aprobada</span>
+        </div>
+        <h1 id="titulo-P1" tabindex="-1">Visión</h1>
+        <p>Cada empleado debería poder elegir una sala libre para su reunión y saber si la reserva ha quedado confirmada. Recepción debería dedicar menos tiempo a resolver peticiones que coinciden.</p>
+        <div class="arte" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      </header>
+      
+      <div class="lectura">
+        <aside>
+          <nav aria-label="Secciones de Visión"><h2>En esta fase</h2><a href="#p1-v1-s1">Una sala libre cuando se necesita</a><a href="#p1-v1-s5">Valor para empleados y recepción</a><a href="#p1-v1-s7">Cómo sabremos si mejora el servicio</a><a href="#p1-v1-s11">Alcance candidato y restricciones</a><a href="#p1-v1-s15">Supuestos que pueden cambiar la propuesta</a><a href="#p1-v1-s17">Revisión</a></nav>
+          <div class="base"><h3>Base de trabajo</h3><p>EV-01 · Petición del usuario del 12 de diciembre de 2026. Nueva revisión desde visión. El expediente anterior de Reserva de salas se conserva como antecedente independiente.</p><h3>Aprobación de v1</h3><p>mensaje del usuario «apruebo y comienza p2», 12 de diciembre de 2026.</p></div>
+        </aside>
+        <div class="texto"><h2 id="p1-v1-s1">Una sala libre cuando se necesita</h2>
+<p><strong>PRO-01 · El problema.</strong> Recepción gestiona las reservas por correo y recibe peticiones para la misma sala a la misma hora. El empleado quiere saber qué franjas están disponibles antes de pedir una sala. La petición describe coincidencias entre solicitudes. La frecuencia y la existencia de confirmaciones incompatibles quedan por medir.</p>
+<p><strong>EV-01 · Lo que sabemos.</strong> La descripción procede del encargo. Identifica a quienes solicitan y tramitan la reserva y el canal que utilizan. Aún faltan ejemplos del proceso y datos sobre el tiempo que dedica recepción a resolver coincidencias.</p>
+<p><strong>Visión propuesta.</strong> Un empleado que organiza una reunión elige una sala después de consultar la disponibilidad para todo el intervalo que necesita. Al reservar obtiene una respuesta clara. Si otro empleado acaba de ocupar la franja, puede buscar otra. Recepción comparte la misma información al atender una petición por correo.</p>
+<h2 id="p1-v1-s5">Valor para empleados y recepción</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Quién</th><th scope="col">Qué necesita conseguir</th><th scope="col">Cambio que debería observar</th></tr></thead><tbody><tr><td data-campo="Quién">Empleado que organiza una reunión</td><td data-campo="Qué necesita conseguir">Elegir una sala disponible y saber si puede contar con ella</td><td data-campo="Cambio que debería observar">Puede terminar una reserva habitual sin intercambiar correos con recepción.</td></tr><tr><td data-campo="Quién">Recepción</td><td data-campo="Qué necesita conseguir">Saber qué compromisos existen cuando llegan peticiones coincidentes</td><td data-campo="Cambio que debería observar">Dedica menos intervenciones a ofrecer alternativas y puede concentrarse en las excepciones.</td></tr></tbody></table></div>
+<h2 id="p1-v1-s7">Cómo sabremos si mejora el servicio</h2>
+<p>Indicadores propuestos para PRO-01. Producto y recepción son los roles propuestos para acordar una muestra del proceso actual, medirla y fijar metas antes de evaluar un piloto. La duración de la muestra y las metas quedan pendientes de conocer el volumen. Las comparaciones cubrirán las mismas salas, horarios y canales.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Objetivo</th><th scope="col">Indicador y dirección esperada</th><th scope="col">Cómo obtener la línea base y contrastarla</th></tr></thead><tbody><tr><td data-campo="Objetivo">OBJ-01 · Aumentar la autonomía del empleado</td><td data-campo="Indicador y dirección esperada">MET-01 · Porcentaje semanal de solicitudes que terminan en reserva confirmada sin intervención de recepción, sobre el total de solicitudes únicas iniciadas. Se espera que suba.</td><td data-campo="Cómo obtener la línea base y contrastarla">Reconstruir las solicitudes y su desenlace con recepción. En el piloto, contrastar las iniciadas en el portal con las de los demás canales, deduplicando reintentos.</td></tr><tr><td data-campo="Objetivo">OBJ-02 · Reducir el trabajo de resolver coincidencias</td><td data-campo="Indicador y dirección esperada">MET-02 · Solicitudes únicas que exigen intervención de recepción por coincidencia de sala e intervalo, por cada 100 solicitudes semanales. Se espera que baje.</td><td data-campo="Cómo obtener la línea base y contrastarla">Clasificar una muestra de hilos con recepción y aplicar después el mismo criterio a las excepciones del portal y al correo.</td></tr><tr><td data-campo="Objetivo">OBJ-03 · Preservar la fiabilidad de la confirmación</td><td data-campo="Indicador y dirección esperada">MET-03 · Pares de reservas confirmadas simultáneamente vigentes para una sala con intervalos solapados, por semana. La aspiración es cero.</td><td data-campo="Cómo obtener la línea base y contrastarla">Reconstruir las confirmaciones y cancelaciones para las salas de la muestra. Contrastar después los registros del backend con las confirmaciones emitidas fuera del portal.</td></tr></tbody></table></div>
+<p><strong>Límite de interpretación.</strong> Una solicitud rechazada por coincidencia puede proteger la fiabilidad y dejar al empleado sin sala. Conviene leer MET-01 junto a MET-03. Las semanas sin solicitudes se identificarán como tales al calcular las tasas. Si faltan registros de algún canal, la línea base seguirá pendiente para ese ámbito.</p>
+<h2 id="p1-v1-s11">Alcance candidato y restricciones</h2>
+<p><strong>Dentro de la propuesta.</strong> Web para empleados y backend compartido de salas y reservas, tal como pide el encargo. Las capacidades candidatas son consultar por intervalo, solicitar una sala, comprobar que sigue libre al confirmar y hacer visible el resultado a empleados y recepción. El modo de incorporar las reservas tramitadas por recepción queda abierto.</p>
+<p><strong>Fuera del foco inicial.</strong> Reservar otros recursos, gestionar asistentes o medir la ocupación física atiende necesidades distintas de la coincidencia entre peticiones. El alcance del MVP se decidirá tras la priorización.</p>
+<p><strong>Límites por aclarar.</strong> Para este ciclo quedan por confirmar el inventario de salas, las reglas de confirmación, los canales en uso y quién puede reservar. Producto deberá identificar con recepción y TI a los responsables del servicio y del backend. Capacidad, presupuesto y fecha de lanzamiento siguen abiertos. El nivel de detalle de esta visión permite discutir el resultado esperado antes de elegir tecnología o comprometer fechas.</p>
+<h2 id="p1-v1-s15">Supuestos que pueden cambiar la propuesta</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Supuesto pendiente</th><th scope="col">Qué conviene averiguar en descubrimiento</th><th scope="col">Qué cambiaría</th></tr></thead><tbody><tr><td data-campo="Supuesto pendiente">HIP-01 · Ver la disponibilidad bastará para que los empleados resuelvan por sí mismos una reserva habitual.</td><td data-campo="Qué conviene averiguar en descubrimiento">Con empleados y recepción, revisar casos recientes y determinar por qué intervino recepción.</td><td data-campo="Qué cambiaría">Si la mayoría de los casos examinados requiere autorización, la propuesta deberá explicar quién confirma y qué ve el empleado mientras espera.</td></tr><tr><td data-campo="Supuesto pendiente">HIP-02 · El backend podrá reflejar todos los compromisos de las salas incluidas.</td><td data-campo="Qué conviene averiguar en descubrimiento">Con recepción, identificar dónde queda registrada una reserva confirmada y seguir un caso desde la petición hasta la confirmación o cancelación.</td><td data-campo="Qué cambiaría">Si hay canales que quedan fuera del registro, habrá que acordar cómo incorporar esas reservas o acotar las salas cubiertas antes de prometer disponibilidad fiable.</td></tr></tbody></table></div>
+<h2 id="p1-v1-s17">Revisión</h2>
+<ul><li><strong>Cobertura.</strong> Se contrastó la propuesta con EV-01. PRO-01 recoge la coincidencia comunicada, los dos perfiles tienen un resultado observable y el alcance incluye la web y el backend solicitados.</li><li><strong>Precisión.</strong> Se distinguieron las peticiones coincidentes de las reservas confirmadas que se solapan. MET-02 permite observar el trabajo que ya describe recepción y MET-03 permite comprobar la fiabilidad incluso si hoy recepción intercepta todas las coincidencias.</li><li><strong>Trazabilidad.</strong> OBJ-01 a OBJ-03 cuentan con población, periodo y fuente de medida. HIP-01 condiciona la autonomía esperada y HIP-02 condiciona la fiabilidad. Las metas y los resultados de esta revisión siguen pendientes de validación.</li><li><strong>Pendientes.</strong> En descubrimiento, producto coordinaría con recepción la identificación de los canales y de una muestra, y con empleados el contraste de HIP-01. Responsables por asignar. Estos pendientes permiten investigar y condicionan cualquier compromiso de alcance o mejora.</li><li><strong>Decisión pendiente.</strong> Aprobación de P1 v1 para abrir P2, descubrimiento.</li></ul></div>
+      </div>
+    </article>
+
+    <article id="p2" aria-labelledby="titulo-P2">
+      <header class="portada">
+        <div class="meta">P2 <span>/</span> v1
+          <span class="estado aprobada">Aprobada</span>
+        </div>
+        <h1 id="titulo-P2" tabindex="-1">Descubrimiento</h1>
+        <p>Para mostrar una sala como libre necesitamos saber dónde quedan sus confirmaciones y quién puede emitirlas. Se propone reconstruir primero el recorrido de una reserva por correo. Las pruebas de uso y de confirmación simultánea quedan diseñadas para cuando se conozca ese recorrido.</p>
+        <div class="arte" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      </header>
+      
+      <div class="lectura">
+        <aside>
+          <nav aria-label="Secciones de Descubrimiento"><h2>En esta fase</h2><a href="#p2-v1-s1">De la petición al compromiso de sala</a><a href="#p2-v1-s5">Opciones para atender una petición</a><a href="#p2-v1-s8">Qué decisiones dependen de la investigación</a><a href="#p2-v1-s10">Validaciones propuestas</a><a href="#p2-v1-s24">Decisión propuesta para P3</a><a href="#p2-v1-s26">Revisión</a></nav>
+          <div class="base"><h3>Base de trabajo</h3><p>Visión P1 v1 aprobada por el usuario el 12 de diciembre de 2026 y EV-01, descripción del proceso por correo. Análisis documental de esta iniciativa.</p><h3>Aprobación de v1</h3><p>mensaje del usuario «apruebo p2, comienza p3», 12 de diciembre de 2026.</p></div>
+        </aside>
+        <div class="texto"><h2 id="p2-v1-s1">De la petición al compromiso de sala</h2>
+<p><strong>HAL-01 · Lo que respalda el encargo.</strong> Según EV-01, recepción recibe peticiones coincidentes y los empleados quieren consultar disponibilidad antes de reservar. Dos correos para el mismo intervalo bastan para identificar el problema de coordinación. Para saber si hubo doble reserva habría que encontrar dos confirmaciones vigentes que se solapen. Se desconoce la frecuencia de ambas situaciones.</p>
+<p><strong>Fuentes y límites.</strong> EV-01 recoge la descripción del solicitante del 12 de diciembre. P1 v1 recoge la dirección aprobada y las definiciones de MET-01 a MET-03. Para esta revisión se han contrastado ambas fuentes y comparado formas de prestar el servicio. Falta evidencia directa de empleados y recepción, hilos de correo, inventario de canales y mediciones. La planificación anterior corresponde a otro ciclo de revisión. La disponibilidad actual de herramientas se mantiene abierta. <a href="#p1">Ver visión aprobada</a></p>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Necesidad</th><th scope="col">Situación y tarea</th><th scope="col">Resultado que importa</th><th scope="col">Fundamento</th></tr></thead><tbody><tr><td data-campo="Necesidad">NEC-01 · Empleado</td><td data-campo="Situación y tarea">Al organizar una reunión necesita encontrar una sala libre durante todo el intervalo. Hoy la petición se tramita por correo.</td><td data-campo="Resultado que importa">Elegir una opción viable y distinguir cuándo la sala ya es suya y cuándo debe buscar otra.</td><td data-campo="Fundamento">PRO-01, EV-01. La posibilidad de completar la reserva por sí mismo sigue siendo HIP-01.</td></tr><tr><td data-campo="Necesidad">NEC-02 · Recepción</td><td data-campo="Situación y tarea">Cuando dos peticiones coinciden, necesita saber qué compromiso se ha adquirido antes de responder a la siguiente. Falta conocer cómo lo comprueba hoy.</td><td data-campo="Resultado que importa">Atender las excepciones con el mismo estado de reserva que ve el empleado.</td><td data-campo="Fundamento">PRO-01, EV-01 e HIP-02. La intervención necesaria y su coste quedan por medir.</td></tr></tbody></table></div>
+<h2 id="p2-v1-s5">Opciones para atender una petición</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Opción</th><th scope="col">Qué aporta al empleado y a recepción</th><th scope="col">Qué habría que comprobar para elegirla</th></tr></thead><tbody><tr><td data-campo="Opción">ALT-01 · Continuar por correo</td><td data-campo="Qué aporta al empleado y a recepción">Conserva el canal conocido y la posibilidad de consultar excepciones a recepción. La visibilidad previa sigue siendo la necesidad expresada.</td><td data-campo="Qué habría que comprobar para elegirla">Cuánto trabajo requieren las coincidencias y qué decisiones humanas añaden valor. Sirve de referencia para MET-01 y MET-02.</td></tr><tr><td data-campo="Opción">ALT-02 · Compartir un calendario de salas, si existe uno adecuado</td><td data-campo="Qué aporta al empleado y a recepción">Podría permitir consultar franjas y reutilizar el registro de recepción.</td><td data-campo="Qué habría que comprobar para elegirla">TI tendría que verificar disponibilidad, permisos, coste y respuesta a dos confirmaciones simultáneas. Habría que acordar dónde se registran las peticiones por correo.</td></tr><tr><td data-campo="Opción">ALT-03 · Portal web con backend compartido</td><td data-campo="Qué aporta al empleado y a recepción">Es la dirección aprobada. Permitiría consultar y confirmar sobre el mismo registro, incluso cuando recepción actúe por un empleado.</td><td data-campo="Qué habría que comprobar para elegirla">Requiere acordar quién mantiene salas y registros, quién atiende incidencias y cómo se incorporan los compromisos previos. Coste y capacidad pendientes.</td></tr></tbody></table></div>
+<p>La oportunidad es que el empleado pueda cambiar de sala o franja mientras organiza la reunión. El valor diferencial de un desarrollo propio dependerá de cuánto resuelvan las alternativas con las reglas reales de la oficina. Esta comparación es funcional y preliminar.</p>
+<h2 id="p2-v1-s8">Qué decisiones dependen de la investigación</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Hipótesis o riesgo</th><th scope="col">Consecuencia de equivocarse</th><th scope="col">Acción y momento de decisión</th></tr></thead><tbody><tr><td data-campo="Hipótesis o riesgo">HIP-02 · Todos los compromisos de una sala pueden quedar reflejados en la disponibilidad.</td><td data-campo="Consecuencia de equivocarse">Una reserva por otro canal haría aparecer libre una sala ocupada.</td><td data-campo="Acción y momento de decisión">EXP-01 primero. Acordar un registro y el tratamiento del correo antes de comprometer cobertura por sala.</td></tr><tr><td data-campo="Hipótesis o riesgo">HIP-01 · Los empleados pueden resolver una reserva habitual al ver la disponibilidad.</td><td data-campo="Consecuencia de equivocarse">Si la fricción es obtener autorización, la pantalla de disponibilidad solo resuelve una parte de la tarea.</td><td data-campo="Acción y momento de decisión">EXP-01 identifica quién decide. EXP-02 comprueba después el recorrido antes de comprometer el autoservicio.</td></tr><tr><td data-campo="Hipótesis o riesgo">RIE-01 · Dos personas consultan una sala libre antes de que ninguna confirme.</td><td data-campo="Consecuencia de equivocarse">Ambas podrían recibir confirmación si se decide con información desactualizada. Afecta a OBJ-03.</td><td data-campo="Acción y momento de decisión">EXP-03 una vez elegida una opción técnica candidata y antes de aceptar su mecanismo de confirmación.</td></tr><tr><td data-campo="Hipótesis o riesgo">RIE-02 · Nadie puede asumir la operación del registro o el coste de mantenerlo.</td><td data-campo="Consecuencia de equivocarse">La información se quedaría desactualizada aunque la aplicación funcionase.</td><td data-campo="Acción y momento de decisión">Producto y TI, por asignar, deben identificar operador, tareas y capacidad disponible y comparar ALT-02 y ALT-03 antes de comprometer construcción.</td></tr></tbody></table></div>
+<h2 id="p2-v1-s10">Validaciones propuestas</h2>
+<p>Los tres experimentos están <strong>diseñados, pendientes de ejecución</strong>. Los roles son propuestas. El tamaño de las muestras y el esfuerzo se acordarán con los responsables cuando se conozcan los canales, el volumen y el entorno de prueba.</p>
+<h3 id="p2-v1-s12">EXP-01 · Seguir una reserva desde el correo hasta su desenlace</h3>
+<p><strong>Pregunta.</strong> ¿Puede recepción reconstruir las confirmaciones vigentes de las salas candidatas, incluidas las que llegan por otros canales? Contrasta HIP-02 y permite identificar si una autorización condiciona HIP-01.</p>
+<p><strong>Método.</strong> Con acceso acordado, producto y recepción seleccionarían salas y un periodo documentado. Revisarían solicitudes habituales, coincidencias y cancelaciones si las hubiera, anotando canal, sala, intervalo, intervención y desenlace. Bastan referencias anónimas. Se conciliarían las solicitudes con el registro usado por recepción. Para la línea base se tomarían todas las solicitudes del periodo elegido, deduplicando reintentos. Los ejemplos elegidos por contener conflictos sirven para explicar el recorrido y se excluyen del cálculo de frecuencia fuera de esa muestra completa.</p>
+<p><strong>Cierre y decisión.</strong> Si cada confirmación de las salas examinadas se puede conciliar y recepción identifica cómo incorporará los nuevos compromisos, se propone ese ámbito para diseñar la consulta. Si aparece una confirmación fuera del registro, acordar cómo incorporarla o retirar la sala del ámbito candidato. Si faltan canales, fechas o desenlaces, ampliar la muestra y dejar pendientes las líneas base afectadas. Una muestra completa solo respalda las salas y el periodo examinados.</p>
+<h3 id="p2-v1-s16">EXP-02 · Elegir otra sala cuando la primera acaba de ocuparse</h3>
+<p><strong>Pregunta.</strong> ¿Puede un empleado completar una reserva habitual y reconocer su confirmación sin ayuda de recepción? Se investigan HIP-01, NEC-01 y el mecanismo detrás de MET-01.</p>
+<p><strong>Método.</strong> Con participación acordada, producto observaría a empleados que reservan salas con distinta frecuencia. En una maqueta con salas ficticias intentarían reservar un intervalo y repetirían la tarea cuando otra persona se adelanta. Se recogería si eligen una alternativa válida, si distinguen petición y confirmación y en qué paso necesitan ayuda. Se incluirían las formas de acceso que utilicen los participantes, incluido teclado cuando corresponda.</p>
+<p><strong>Cierre y decisión.</strong> Si completan ambos recorridos y describen correctamente qué sala tienen confirmada, conservar el recorrido como candidato para esos perfiles. Si interpretan el rechazo como confirmación o precisan intervención, revisar el paso observado y repetirlo. Con perfiles ausentes o resultados dispares, ampliar la selección. Antes de las sesiones se acordará qué perfiles y reglas debe cubrir la prueba. La adopción sostenida se mediría durante el uso real.</p>
+<h3 id="p2-v1-s20">EXP-03 · Intentar dos confirmaciones simultáneas</h3>
+<p><strong>Pregunta.</strong> ¿Puede la opción candidata conservar un único compromiso cuando dos usuarios intentan reservar intervalos que se solapan? Contrasta RIE-01 y protege MET-03.</p>
+<p><strong>Método.</strong> TI, con un responsable por asignar y un entorno aislado disponible, usaría una sala ficticia y dos sesiones. Probaría el mismo intervalo, un solapamiento parcial y dos intervalos contiguos según la regla de horarios acordada. Compararía la respuesta de cada sesión con el estado persistido y la consulta posterior.</p>
+<p><strong>Cierre y decisión.</strong> Para intervalos incompatibles debe quedar una sola confirmación y ambas sesiones deben conocer su resultado correcto. Si la regla admite intervalos contiguos, ambos deben poder reservarse. Si se cumple en los casos probados, mantener el mecanismo como candidato. Una doble confirmación o una respuesta contradictoria obliga a revisar el mecanismo. Si no puede reproducirse la concurrencia o inspeccionarse el registro, el resultado será inconcluso y habrá que corregir la prueba. La evidencia quedará limitada al entorno y a los casos ensayados.</p>
+<h2 id="p2-v1-s24">Decisión propuesta para P3</h2>
+<p><strong>DEC-01 · Avance condicionado.</strong> Se propone documentar en el PRD la consulta por intervalo y el resultado de la confirmación como recorridos candidatos de NEC-01 y NEC-02. El tratamiento del correo y el ámbito de salas dependerán de EXP-01. El grado de autonomía dependerá de las reglas observadas y de EXP-02. La elección técnica y el compromiso de construcción requieren resolver RIE-01 y RIE-02 en las condiciones indicadas. La visión aprobada sigue dando cabida a estas decisiones.</p>
+<h2 id="p2-v1-s26">Revisión</h2>
+<ul><li><strong>Correspondencia.</strong> Se contrastaron EV-01, PRO-01 y los objetivos de P1. HAL-01 describe coincidencias comunicadas por el solicitante. Se reservó la afirmación de doble confirmación para casos en que se puedan reconstruir dos compromisos vigentes.</li><li><strong>Coherencia.</strong> MET-02 se estudiará sobre todas las solicitudes únicas del periodo acordado. Se precisó el muestreo para evitar que una selección deliberada de conflictos infle la frecuencia estimada. EXP-03 comprueba el riesgo técnico y EXP-01 el de compromisos omitidos por otros canales.</li><li><strong>Cobertura y límites.</strong> Las tres alternativas se compararon según visibilidad, confirmación y operación. Cada prueba tiene una observación que apoyaría la hipótesis, otra que cambiaría la propuesta y una acción para resultados inconclusos. Aún no se han obtenido resultados empíricos ni líneas base.</li><li><strong>Pendientes.</strong> Producto y recepción deben acordar acceso a casos y registros. TI debe confirmar herramientas, entorno y capacidad operativa. Estos pendientes permiten preparar un PRD con condiciones y dejan abiertas las decisiones de construcción descritas en DEC-01.</li></ul></div>
+      </div>
+    </article>
+
+    <article id="p3" aria-labelledby="titulo-P3">
+      <header class="portada">
+        <div class="meta">P3 <span>/</span> v1
+          <span class="estado aprobada">Aprobada</span>
+        </div>
+        <h1 id="titulo-P3" tabindex="-1">PRD</h1>
+        <p>Un empleado consulta qué salas cubren toda su reunión y obtiene una confirmación que puede recuperar. Recepción debe consultar los mismos compromisos. Si dos personas intentan reservar la misma sala, el backend decide con el estado vigente al confirmar.</p>
+        <div class="arte" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      </header>
+      
+      <div class="lectura">
+        <aside>
+          <nav aria-label="Secciones de PRD"><h2>En esta fase</h2><a href="#p3-v1-s1">Qué debe resolver el portal</a><a href="#p3-v1-s5">Objetivos y medida</a><a href="#p3-v1-s8">Recorridos de extremo a extremo</a><a href="#p3-v1-s13">Requisitos funcionales y aceptación</a><a href="#p3-v1-s15">Calidad y condiciones de aceptación</a><a href="#p3-v1-s17">Dependencias y decisiones abiertas</a><a href="#p3-v1-s20">Revisión</a></nav>
+          <div class="base"><h3>Base de trabajo</h3><p>P1 v1 y P2 v1 aprobadas. EV-01 describe coincidencias entre peticiones por correo. DEC-01 permite especificar los recorridos con condiciones. EXP-01 a EXP-03 siguen pendientes.</p><h3>Aprobación de v1</h3><p>mensaje del usuario «aprobado p3 y continua con el p4», 12 de diciembre de 2026.</p></div>
+        </aside>
+        <div class="texto"><h2 id="p3-v1-s1">Qué debe resolver el portal</h2>
+<p>El empleado necesita elegir una sala antes de enviar su petición (NEC-01). Recepción necesita saber si esa sala ya está comprometida al contestar un correo (NEC-02). El problema observado, PRO-01, es la coincidencia entre peticiones. El número de reservas incompatibles que llegan a confirmarse sigue por medir.</p>
+<p><strong>Ámbito candidato.</strong> Web interna con backend, consulta por sala e intervalo, confirmación, recuperación del resultado y tratamiento de los compromisos de recepción para las salas cubiertas. Una sala entra en ese ámbito cuando se conocen sus reglas y dónde se registran sus reservas. Se mantienen las exclusiones de P1 para asistentes, ocupación física y otros recursos. El producto no precisa leer buzones para registrar una reserva recibida por correo. La elección entre registro por recepción e integración se resolverá con EXP-01.</p>
+<p><strong>Vocabulario.</strong> Una consulta muestra el estado conocido en ese momento. Una petición expresa intención. Una confirmación identifica un compromiso guardado para una sala y un intervalo. Una sala con datos incompletos tiene disponibilidad desconocida. Los horarios de apertura, posibles márgenes entre reuniones y facultades de confirmación dependen de DEP-01.</p>
+<h2 id="p3-v1-s5">Objetivos y medida</h2>
+<p>Se conservan población, periodo y denominadores de la <a href="#p1">visión aprobada</a>. Recepción y producto acordarán salas, periodo y cobertura antes de medir. Los casos con canales incompletos se identificarán al interpretar los resultados.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Objetivo</th><th scope="col">Qué se observará y de dónde saldrá</th><th scope="col">Cobertura</th></tr></thead><tbody><tr><td data-campo="Objetivo">OBJ-01 · Autonomía</td><td data-campo="Qué se observará y de dónde saldrá">MET-01, solicitudes únicas que acaban confirmadas sin intervención de recepción sobre solicitudes únicas iniciadas por semana. Combinar el registro del portal con la muestra de recepción.</td><td data-campo="Cobertura">NEC-01, REC-01, RF-05</td></tr><tr><td data-campo="Objetivo">OBJ-02 · Menos intervención por coincidencias</td><td data-campo="Qué se observará y de dónde saldrá">MET-02, solicitudes únicas con intervención de recepción por coincidencia por cada 100 solicitudes semanales. Recepción identificará el motivo de su intervención.</td><td data-campo="Cobertura">NEC-02, REC-02, RF-04 y RF-05</td></tr><tr><td data-campo="Objetivo">OBJ-03 · Confirmaciones fiables</td><td data-campo="Qué se observará y de dónde saldrá">MET-03, pares de confirmaciones vigentes al mismo tiempo con intervalos solapados para una sala, por semana. Reconstruir la vigencia con los cambios registrados y contrastarla con recepción.</td><td data-campo="Cobertura">REC-01 y REC-02, RF-02, RF-04 y RF-05</td></tr></tbody></table></div>
+<h2 id="p3-v1-s8">Recorridos de extremo a extremo</h2>
+<h3 id="p3-v1-s9">REC-01 · De buscar una sala a poder contar con ella</h3>
+<p>Un empleado autorizado elige fecha, hora de inicio y fin. Ve qué salas cubren el intervalo completo, selecciona una y pide reservarla. El backend comprueba permisos, reglas y disponibilidad al confirmar. En el recorrido de autoservicio, el empleado termina con una referencia, sala y horario recuperables. Si la sala acaba de ocuparse, conserva el intervalo y puede elegir otra. Si pierde la conexión tras enviar la petición, recupera el desenlace por la misma referencia de solicitud. Si su perfil requiere aprobación, el sistema debe distinguir la solicitud recibida de la reserva confirmada. El procedimiento de aprobación depende de DEP-01 y queda fuera del compromiso de construcción actual. Aplican RF-01 a RF-03, RNF-01 a RNF-04 e HIP-01.</p>
+<h3 id="p3-v1-s11">REC-02 · Recepción atiende una petición por correo</h3>
+<p>Recepción recibe una petición y consulta la sala en el registro acordado. Para el modo de registro manual candidato, identifica la solicitud existente o registra una nueva, comprueba el intervalo y solo comunica confirmación después de obtener la referencia guardada. Si el empleado ya ha reservado, recepción comprueba la referencia antes de tramitar el duplicado. Si la franja se ha ocupado, puede consultar alternativas. Cuando se anula un compromiso según las reglas acordadas, la disponibilidad debe reflejarlo. Si el registro es inaccesible, se comunica que el resultado está por verificar. Aplican RF-01 a RF-05 y RNF-01 a RNF-04. La inclusión de cada canal depende de HIP-02 y DEP-01.</p>
+<h2 id="p3-v1-s13">Requisitos funcionales y aceptación</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">ID y origen</th><th scope="col">Comportamiento candidato</th><th scope="col">Comprobación para aceptar</th><th scope="col">Estado y dependencia</th></tr></thead><tbody><tr><td data-campo="ID y origen">RF-01 · Consultar el intervalo completo. NEC-01, NEC-02</td><td data-campo="Comportamiento candidato">Mostrar sala y disponibilidad para todo el intervalo, con fecha, horas y zona horaria comprensibles. Distinguir ocupada, libre y disponibilidad desconocida.</td><td data-campo="Comprobación para aceptar">CA1. Consultar de 10 a 11 una sala con reserva de 10:45 a 11:15. Debe quedar fuera de las libres. CA2. Con fin igual o anterior al inicio, indicar el campo a corregir. CA3. Si falta la fuente acordada, impedir seleccionar la sala como libre.</td><td data-campo="Estado y dependencia">Especificado para salas cubiertas. Horarios, zona y márgenes dependen de DEP-01.</td></tr><tr><td data-campo="ID y origen">RF-02 · Confirmar según el estado vigente. OBJ-03, RIE-01</td><td data-campo="Comportamiento candidato">El backend vuelve a comprobar al guardar y resuelve los intentos incompatibles de cualquier canal cubierto. Una consulta previa no bloquea la sala.</td><td data-campo="Comprobación para aceptar">CA1. Con sala libre y dos peticiones válidas simultáneas para intervalos iguales o parcialmente solapados, queda una sola confirmación. Verificar respuestas, registro persistido y nueva consulta. CA2. Si las reglas permiten intervalos contiguos, ambos se confirman. CA3. Para dos salas distintas y libres, ambas reservas pueden confirmarse.</td><td data-campo="Estado y dependencia">Regla de integridad especificada. Mecanismo por validar en EXP-03, DEP-03.</td></tr><tr><td data-campo="ID y origen">RF-03 · Conocer y recuperar el desenlace. NEC-01, HIP-01</td><td data-campo="Comportamiento candidato">Mostrar confirmación con referencia, sala e intervalo tras guardarla. En caso de conflicto, ofrecer otra consulta con el intervalo conservado. Ante respuesta perdida, permitir recuperar el resultado sin duplicar la reserva.</td><td data-campo="Comprobación para aceptar">CA1. Ocupar la sala entre consulta y envío. El segundo empleado ve el conflicto y puede reservar otra sala libre. CA2. Interrumpir la respuesta tras guardarla y repetir la misma solicitud. El empleado recupera la referencia original y queda un solo compromiso. CA3. En una franja sujeta a aprobación, ninguna solicitud sin autorizar aparece como confirmada.</td><td data-campo="Estado y dependencia">Recuperación especificada. Autoservicio y circuito de autorización condicionados a DEP-01 y EXP-02.</td></tr><tr><td data-campo="ID y origen">RF-04 · Incorporar compromisos de recepción. NEC-02, HIP-02</td><td data-campo="Comportamiento candidato">Para cada sala cubierta, la creación y anulación autorizadas por los canales acordados se reflejan en el mismo estado consultable. Usar RF-02 cuando recepción confirme.</td><td data-campo="Comprobación para aceptar">CA1. Registrar por recepción una petición de correo y comprobar desde el portal que ocupa la sala. CA2. Anularla según la política acordada y comprobar que el intervalo vuelve a estar disponible si no existen otras restricciones. CA3. Ante una confirmación de recepción concurrente con otra del portal, aplicar RF-02-CA1.</td><td data-campo="Estado y dependencia">Condicionado. DEP-01 define fuente, alcance y permisos. DEP-02 se aplica si hay intercambio entre sistemas.</td></tr><tr><td data-campo="ID y origen">RF-05 · Reconstruir solicitudes e intervenciones. OBJ-01 a OBJ-03</td><td data-campo="Comportamiento candidato">Relacionar inicio, canal, intervención y motivo, desenlace y cambios de vigencia mediante referencias. Recoger las solicitudes de los canales acordados, incluidas las que quedan sin confirmar.</td><td data-campo="Comprobación para aceptar">CA1. En una semana de prueba hay tres solicitudes únicas. Una se confirma sin ayuda, otra se confirma con recepción por coincidencia y la tercera queda sin confirmar. Reintentar la primera. El cálculo devuelve MET-01 de 1/3, MET-02 de 100/3 por cada 100 y MET-03 de cero si los compromisos son compatibles. CA2. En un conjunto histórico ficticio con un par incompatible, el cálculo identifica el par aunque una reserva se anule después.</td><td data-campo="Estado y dependencia">Definición especificada. La obtención de líneas base depende de DEP-01. Aplicar RNF-02.</td></tr></tbody></table></div>
+<h2 id="p3-v1-s15">Calidad y condiciones de aceptación</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">ID y ámbito</th><th scope="col">Condición exigida y verificación</th><th scope="col">Dependencia y estado</th></tr></thead><tbody><tr><td data-campo="ID y ámbito">RNF-01 · Acceso. REC-01 y REC-02</td><td data-campo="Condición exigida y verificación">CA1. Con dos empleados y un perfil de recepción, comprobar que el empleado autorizado consulta ocupación y recupera su propia referencia. Intentar recuperar el detalle privado de otro empleado o confirmar en nombre ajeno con un perfil sin ese permiso. El backend deniega el acceso y conserva el registro. Repetir la acción admitida con el rol autorizado.</td><td data-campo="Dependencia y estado">Separación de acceso especificada. TI y recepción deben acordar identificación y facultades por rol en DEP-01 y DEP-02.</td></tr><tr><td data-campo="ID y ámbito">RNF-02 · Privacidad. RF-01, RF-03 a RF-05</td><td data-campo="Condición exigida y verificación">CA1. Al consultar disponibilidad como empleado, comprobar en pantalla y en la respuesta del servicio que las reservas ajenas solo revelan la ocupación necesaria. CA2. Verificar que la muestra de medición usa referencias y excluye cuerpo del correo, asunto y asistentes. CA3. Una vez acordado el plazo de conservación, comprobar con datos de prueba vencidos el tratamiento pactado para cada registro y copia.</td><td data-campo="Dependencia y estado">Minimización especificada. Conservación y accesos operativos por concretar en DEP-04 antes de usar datos reales.</td></tr><tr><td data-campo="ID y ámbito">RNF-03 · Accesibilidad. Ambos recorridos</td><td data-campo="Condición exigida y verificación">CA1. Completar la tarea de consulta y confirmación usando solo el teclado, con foco visible y orden que permita llegar al resultado. CA2. Ante conflicto, verificar con lector de pantalla que se anuncia el resultado y se puede elegir otra sala. La disponibilidad debe distinguirse también mediante texto.</td><td data-campo="Dependencia y estado">Criterios de tarea especificados. Confirmar entornos de prueba con los participantes de EXP-02.</td></tr><tr><td data-campo="ID y ámbito">RNF-04 · Fallos y recuperación. RIE-01, RIE-02</td><td data-campo="Condición exigida y verificación">CA1. Durante una caída del registro, el portal identifica qué salas tienen estado desconocido y evita confirmar a ciegas. Tras recuperar el servicio se compara el resultado con el registro persistido. CA2. La persona responsable puede localizar la operación mediante referencia, distinguir fallo de confirmación guardada y orientar al usuario sin crear otra reserva.</td><td data-campo="Dependencia y estado">Comportamiento especificado. Ensayo y asignación del soporte pendientes en DEP-03.</td></tr><tr><td data-campo="ID y ámbito">RNF-05 · Rendimiento y capacidad. REC-01, REC-02</td><td data-campo="Condición exigida y verificación">CA1. Medir tiempos de consulta y confirmación, errores y concurrencia con la mezcla de salas y peticiones acordada. Para aceptación cuantitativa, los resultados deberán satisfacer los límites fijados antes de la prueba, manteniendo RF-02.</td><td data-campo="Dependencia y estado">Condicionado. Faltan volumen en hora punta, entorno, percentil y umbrales. DEP-03 impide comprometer capacidad o dar este criterio por cumplido.</td></tr></tbody></table></div>
+<h2 id="p3-v1-s17">Dependencias y decisiones abiertas</h2>
+<p>Los roles siguientes están por asignar. Los experimentos y sus límites se describen en el <a href="#p2">descubrimiento aprobado</a>.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Dependencia</th><th scope="col">Decisión, acción y evidencia de cierre</th><th scope="col">Qué queda condicionado</th></tr></thead><tbody><tr><td data-campo="Dependencia">DEP-01 · Reglas, salas y canales</td><td data-campo="Decisión, acción y evidencia de cierre">Producto y recepción reconstruyen casos en EXP-01. Deben identificar salas cubiertas, fuente por canal, compromisos ya adquiridos, quién confirma o anula, zona horaria y reglas para franjas contiguas. Con empleados, EXP-02 contrasta si pueden completar el recorrido habitual.</td><td data-campo="Qué queda condicionado">HIP-01 e HIP-02. Hasta acordar cobertura y reglas, RF-01 a RF-04 solo se pueden concretar para escenarios de prueba. RF-05 carece de línea base.</td></tr><tr><td data-campo="Dependencia">DEP-02 · Identidad y sistemas existentes</td><td data-campo="Decisión, acción y evidencia de cierre">TI identifica cómo se reconoce a empleados y recepción. Si existe un calendario necesario, documenta quién crea o anula, dirección del intercambio, sala, intervalo, estado, referencia y permisos. Verifica con casos de alta, rechazo, repetición e indisponibilidad antes de comprometer esa integración. Sin contrato o acceso confirmado, el registro manual de REC-02 sigue siendo una opción por validar.</td><td data-campo="Qué queda condicionado">RNF-01 y RF-04. La integración con calendario, correo o identidad corporativa sigue abierta. EV-01 solo acredita el uso del correo para pedir salas.</td></tr><tr><td data-campo="Dependencia">DEP-03 · Entorno, capacidad y operación</td><td data-campo="Decisión, acción y evidencia de cierre">Producto y TI deben identificar operador y capacidad disponible, contrastar ALT-02 y ALT-03, obtener un perfil de carga de recepción, acordar objetivos con usuarios y preparar el entorno para EXP-03 y el ensayo de recuperación.</td><td data-campo="Qué queda condicionado">RIE-01 y RIE-02. Mecanismo de confirmación, viabilidad operativa y rendimiento pendientes antes de comprometer construcción.</td></tr><tr><td data-campo="Dependencia">DEP-04 · Ciclo de vida de los datos</td><td data-campo="Decisión, acción y evidencia de cierre">La persona responsable del servicio y TI deben acordar los datos mínimos por finalidad, roles autorizados, plazos y tratamiento al vencerlos, incluidas copias y mediciones. Validar con un ejemplo de solicitud y anulación.</td><td data-campo="Qué queda condicionado">RNF-02. La aprobación del PRD permite comparar trabajo candidato. El uso de datos reales requiere resolver esta dependencia.</td></tr></tbody></table></div>
+<h2 id="p3-v1-s20">Revisión</h2>
+<ul><li><strong>Cobertura.</strong> Se siguió el recorrido de una reserva desde la consulta hasta la recuperación de su referencia y se repitió desde recepción. RF-01, RF-02 y RF-04 aplican la misma regla de disponibilidad a ambos actores. RF-05 conserva los tres indicadores de P1 y el denominador incluye las solicitudes sin confirmar.</li><li><strong>Correcciones de precisión.</strong> Se distinguió el conflicto, que permite elegir otra sala, de la pérdida de respuesta, que exige consultar el desenlace de la misma solicitud. Se incluyó la vigencia histórica al medir MET-03 para que una cancelación posterior no oculte un solapamiento anterior.</li><li><strong>Verificación.</strong> Los ejemplos cubren solapamiento parcial, simultaneidad, reintento, fuente inaccesible y acceso entre usuarios distintos. Son criterios de aceptación propuestos. Las pruebas de P2 siguen pendientes y la frecuencia de conflictos sigue sin medirse.</li><li><strong>Decisión pendiente.</strong> El alcance permite derivar el backlog candidato con referencias a requisitos y dependencias. Las reglas de autorización, las salas cubiertas, las integraciones y la capacidad tienen acciones de cierre antes de comprometer su construcción. P3 v1 queda en revisión para decidir el paso a P4.</li></ul></div>
+      </div>
+    </article>
+
+    <article id="p4" aria-labelledby="titulo-P4">
+      <header class="portada">
+        <div class="meta">P4 <span>/</span> v1
+          <span class="estado aprobada">Aprobada</span>
+        </div>
+        <h1 id="titulo-P4" tabindex="-1">Backlog candidato</h1>
+        <p>Seis historias describen cómo consultar una sala, confirmarla, recuperar el resultado y mantener las reservas de recepción en el mismo registro. El trabajo incluye la operación del backend y la medición del servicio. El circuito de autorización y la conexión a otros sistemas dependen de reglas aún por confirmar.</p>
+        <div class="arte" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      </header>
+      
+      <div class="lectura">
+        <aside>
+          <nav aria-label="Secciones de Backlog candidato"><h2>En esta fase</h2><a href="#p4-v1-s1">Mapa del backlog candidato</a><a href="#p4-v1-s4">EP-01 · Reservar una sala desde el portal</a><a href="#p4-v1-s17">EP-02 · Atender peticiones desde recepción</a><a href="#p4-v1-s24">Trabajo técnico, de operación y de medición</a><a href="#p4-v1-s26">Investigación y dependencias</a><a href="#p4-v1-s31">Cobertura del PRD</a><a href="#p4-v1-s33">Revisión</a></nav>
+          <div class="base"><h3>Base de trabajo</h3><p>PRD P3 v1 aprobado el 12 de diciembre de 2026, visión P1 v1 y descubrimiento P2 v1 aprobados. EXP-01 a EXP-03 están diseñados y pendientes de ejecución.</p><h3>Aprobación de v1</h3><p>mensaje del usuario «aprobado p4 continua con p5», 12 de diciembre de 2026.</p></div>
+        </aside>
+        <div class="texto"><h2 id="p4-v1-s1">Mapa del backlog candidato</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Épica</th><th scope="col">Resultado que se evaluará</th><th scope="col">Trabajo asociado</th></tr></thead><tbody><tr><td data-campo="Épica">EP-01 · Reservar una sala desde el portal</td><td data-campo="Resultado que se evaluará">Un empleado elige una sala que cubre su reunión y distingue una confirmación, un conflicto y una petición pendiente. Cubre REC-01, NEC-01 y OBJ-01 con la regla de integridad de OBJ-03.</td><td data-campo="Trabajo asociado">HU-01 a HU-04. TEC-01 y TEC-02 dan soporte al recorrido.</td></tr><tr><td data-campo="Épica">EP-02 · Atender peticiones desde recepción</td><td data-campo="Resultado que se evaluará">Empleados y recepción ven el efecto de una confirmación o anulación sobre la misma sala, incluido un conflicto entre canales. Cubre REC-02, NEC-02 y OBJ-02.</td><td data-campo="Trabajo asociado">HU-05 y HU-06 reutilizan la consulta y la confirmación de EP-01. TEC-06 es una alternativa condicionada para incorporar otro registro.</td></tr><tr><td data-campo="Épica">EP-03 · Operar y evaluar el servicio</td><td data-campo="Resultado que se evaluará">El equipo puede esclarecer una respuesta perdida, medir autonomía e intervenciones, detectar confirmaciones incompatibles y comprobar qué carga admite el servicio.</td><td data-campo="Trabajo asociado">TEC-01 a TEC-05 cubren controles compartidos de acceso, soporte, medición, conservación y capacidad.</td></tr></tbody></table></div>
+<p>Cada historia reúne el comportamiento de la web y de su backend. <strong>Comparable</strong> indica que su resultado y su aceptación permiten considerar su valor, riesgo y dependencias en P5. <strong>Por aclarar</strong> identifica una variante cuya necesidad o solución depende de una decisión abierta. Las condiciones externas y los responsables propuestos figuran al final. Los criterios de origen pertenecen al <a href="#p3">PRD aprobado</a>.</p>
+<h2 id="p4-v1-s4">EP-01 · Reservar una sala desde el portal</h2>
+<h3 id="p4-v1-s5">HU-01 · Consultar la reunión completa</h3>
+<p>Como empleado, quiero consultar una fecha y un intervalo para elegir una sala que esté libre durante toda la reunión. Recepción reutiliza la misma consulta.</p>
+<ul><li><strong>CA1 · RF-01-CA1 y RNF-02-CA1.</strong> Consultar de 10 a 11 una sala ocupada desde las 10:45. La sala figura como ocupada. Tanto la pantalla como la respuesta del backend muestran únicamente los datos necesarios para conocer la ocupación ajena. Una sala libre se puede seleccionar con su fecha, horas y zona visibles.</li><li><strong>CA2 · RF-01-CA2 y CA3.</strong> Un fin igual o anterior al inicio señala el campo a corregir. En una consulta válida con fuente inaccesible, se distingue mediante texto la disponibilidad desconocida y se impide seleccionar esa sala como libre.</li><li><strong>Preparación.</strong> Comparable con salas ficticias. DEP-01 determina salas cubiertas, zona y márgenes aplicables. RNF-03 se verifica al recorrer la consulta y la confirmación en HU-02.</li></ul>
+<h3 id="p4-v1-s8">HU-02 · Confirmar o elegir otra sala</h3>
+<p>Como empleado autorizado, quiero saber si he conseguido la sala y poder elegir otra si se acaba de ocupar, conservando el horario de mi reunión.</p>
+<ul><li><strong>CA1 · RF-02-CA1 y RF-03-CA1.</strong> Desde dos sesiones, enviar solicitudes válidas para la misma sala libre con intervalos iguales y repetir con solapamiento parcial. Solo una recibe referencia de confirmación con sala e intervalo. La otra muestra conflicto y permite elegir otra sala libre con el horario original. Contrastar ambas respuestas, el registro guardado y una nueva consulta.</li><li><strong>CA2 · RF-02-CA2 y CA3.</strong> Dos intervalos contiguos se pueden confirmar cuando lo permita la regla acordada. Dos salas libres distintas admiten confirmaciones en el mismo intervalo.</li><li><strong>CA3 · RNF-03-CA1 y CA2.</strong> Completar consulta y confirmación con teclado y foco visible. Provocar un conflicto y comprobar con lector de pantalla que se anuncia el resultado y que es posible seleccionar la alternativa.</li><li><strong>Preparación.</strong> Comparable para el caso de confirmación directa. Para aceptar el recorrido completo se necesitan HU-01 y el acceso definido en TEC-01. DEP-01 delimita la autorización y EXP-03 condiciona la elección del mecanismo de confirmación.</li></ul>
+<h3 id="p4-v1-s11">HU-03 · Recuperar una confirmación tras un corte</h3>
+<p>Como empleado, quiero recuperar el resultado de mi petición si pierdo la conexión para saber con qué sala cuento.</p>
+<ul><li><strong>CA1 · RF-03-CA2.</strong> Cortar la respuesta después de guardar. Al repetir la misma solicitud se muestra la referencia original con sala e intervalo. Comprobar que hay una sola reserva.</li><li><strong>CA2 · RNF-01-CA1 y RNF-04-CA1.</strong> La referencia es recuperable por su titular autorizado. Si el registro sigue caído, el resultado queda por verificar. Tras la recuperación, coincide con el estado persistido. Un segundo empleado sin permiso carece de acceso al detalle.</li><li><strong>Preparación.</strong> Comparable. Para verificarla se necesitan una confirmación persistida de HU-02, autorización por recurso de TEC-01 y un entorno donde reproducir el corte (DEP-03).</li></ul>
+<h3 id="p4-v1-s14">HU-04 · Distinguir una petición pendiente de autorización</h3>
+<p>Como empleado sujeto a autorización, quiero saber si mi petición sigue pendiente para evitar contar con una sala antes de tenerla confirmada.</p>
+<ul><li><strong>CA1 · RF-03-CA3.</strong> Con una franja sujeta a aprobación y una solicitud aún sin autorizar, revisar la pantalla y el estado del backend. Ninguno puede presentar la solicitud como confirmada.</li><li><strong>Preparación.</strong> Por aclarar. Producto y recepción deben comprobar en EXP-01 qué salas requieren aprobación y quién decide. Si existe ese proceso, EXP-02 contrastará la comprensión del estado. La historia cubre la distinción de estados. Un circuito adicional de aprobaciones requeriría definición en el PRD.</li></ul>
+<h2 id="p4-v1-s17">EP-02 · Atender peticiones desde recepción</h2>
+<h3 id="p4-v1-s18">HU-05 · Registrar una petición recibida por correo</h3>
+<p>Como integrante de recepción, quiero tramitar un correo con el registro compartido para poder responder con una referencia que también reconozca el portal.</p>
+<ul><li><strong>CA1 · RF-04-CA1 y RNF-01-CA1.</strong> Con el permiso acordado, localizar la solicitud si ya existe o registrar la nueva. Al confirmar, recuperar la referencia y comprobar que la franja deja de aparecer libre al empleado. Si la petición ya corresponde a una confirmación identificada, recepción puede comprobar su referencia sin duplicarla.</li><li><strong>CA2 · RF-04-CA3.</strong> Cruzar el envío desde recepción con otro desde el portal para la misma franja. Verificar una sola confirmación y un conflicto visible para el otro actor. Repetir el recorrido de recepción con teclado y comprobar el anuncio del conflicto conforme a RNF-03.</li><li><strong>Preparación.</strong> Comparable como alternativa manual. DEP-01 y EXP-01 determinan si cubre los canales relevantes. HU-01 y HU-02 aportan consulta y confirmación compartidas. TEC-01 condiciona quién puede actuar por otro empleado.</li></ul>
+<h3 id="p4-v1-s21">HU-06 · Reflejar una anulación autorizada</h3>
+<p>Como integrante de recepción con permiso de anulación, quiero liberar una reserva cancelada para que los empleados puedan volver a elegir esa franja.</p>
+<ul><li><strong>CA1 · RF-04-CA2.</strong> Partir de una confirmación, anularla según la regla acordada y consultar desde el portal. Si era el único impedimento, la sala vuelve a estar disponible. Si queda otra restricción para el intervalo, continúa fuera de las opciones libres.</li><li><strong>CA2 · RNF-01-CA1.</strong> Intentar la misma operación con un perfil sin la facultad acordada. El backend deniega el cambio y la reserva sigue ocupando la franja.</li><li><strong>Preparación.</strong> Comparable en cuanto al efecto sobre la disponibilidad. DEP-01 determina actor y reglas. Se necesita un compromiso existente para la aceptación. La misma anulación debe poder reconstruirse en TEC-03.</li></ul>
+<h2 id="p4-v1-s24">Trabajo técnico, de operación y de medición</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Elemento y origen</th><th scope="col">Salida y aceptación observable</th><th scope="col">Preparación, condición y rol propuesto</th></tr></thead><tbody><tr><td data-campo="Elemento y origen">TEC-01 · Aplicar permisos en el backend. RNF-01-CA1</td><td data-campo="Salida y aceptación observable">Con dos empleados y un perfil de recepción, verificar lectura de la ocupación, recuperación de la referencia propia y acción autorizada por cuenta ajena. Intentar las operaciones restringidas y comprobar denegación y registro intacto.</td><td data-campo="Preparación, condición y rol propuesto">Comparable. TI y recepción acuerdan identificación y facultades en DEP-01 y DEP-02. El mecanismo de identidad se decidirá entonces.</td></tr><tr><td data-campo="Elemento y origen">TEC-02 · Resolver incidencias por referencia. RNF-04-CA1 y CA2</td><td data-campo="Salida y aceptación observable">Ensayar una caída antes de guardar y otra después de guardar pero antes de responder. Mientras falte el registro, la web indica estado desconocido e impide confirmar. Al recuperarse, soporte identifica por referencia qué se guardó y comunica el desenlace sin crear otra reserva.</td><td data-campo="Preparación, condición y rol propuesto">Comparable. Operación y TI necesitan entorno y responsable de soporte en DEP-03. Reutiliza el comportamiento de recuperación de HU-03.</td></tr><tr><td data-campo="Elemento y origen">TEC-03 · Reconstruir la actividad semanal. RF-05-CA1 y CA2, RNF-02-CA2</td><td data-campo="Salida y aceptación observable">Registrar inicio, canal, intervención, motivo, desenlace y cambios de vigencia por referencia. Con las tres solicitudes y el reintento de P3, comprobar MET-01 de 1/3, MET-02 de 100/3 por cada 100 y MET-03 de cero. Con el histórico ficticio incompatible, detectar el par aunque una reserva se anule después. Inspeccionar que la muestra excluye asunto, cuerpo y asistentes.</td><td data-campo="Preparación, condición y rol propuesto">Comparable con datos ficticios. Producto, recepción y TI deben acordar canales y correspondencia entre solicitudes en DEP-01 y acceso a los datos en DEP-04.</td></tr><tr><td data-campo="Elemento y origen">TEC-04 · Aplicar conservación y acceso a los registros. RNF-02-CA3</td><td data-campo="Salida y aceptación observable">Para cada registro y copia de prueba, verificar el tratamiento pactado al alcanzar el plazo de conservación, incluidos los datos de medición. Comparar resultado y accesos con la política acordada.</td><td data-campo="Preparación, condición y rol propuesto">Por aclarar. Responsable del servicio y TI deben cerrar DEP-04 antes de usar datos reales.</td></tr><tr><td data-campo="Elemento y origen">TEC-05 · Verificar capacidad en consulta y confirmación. RNF-05-CA1</td><td data-campo="Salida y aceptación observable">Ensayar la mezcla de salas y peticiones acordada. Registrar latencia, errores y concurrencia y contrastarlos con los límites fijados antes del ensayo. Comprobar al mismo tiempo la integridad de RF-02.</td><td data-campo="Preparación, condición y rol propuesto">Por aclarar. Producto, recepción y TI deben aportar volumen en hora punta, entorno, percentil y límites en DEP-03.</td></tr><tr><td data-campo="Elemento y origen">TEC-06 · Incorporar un registro externo si resulta necesario. RF-04, DEP-02</td><td data-campo="Salida y aceptación observable">Si se selecciona esta vía, verificar altas y anulaciones contra el sistema identificado. Ensayar rechazo, repetición e indisponibilidad y comprobar que la consulta distingue estado desconocido y que el intercambio no duplica confirmaciones.</td><td data-campo="Preparación, condición y rol propuesto">Por aclarar. EXP-01 y DEP-02 determinan necesidad, dirección, contrato, permisos y acceso. TI contrasta la opción con HU-05 antes de estimarla.</td></tr></tbody></table></div>
+<h2 id="p4-v1-s26">Investigación y dependencias</h2>
+<p>Se conservan los diseños y las reglas de decisión del <a href="#p2">descubrimiento</a>. La aceptación de una historia requerirá verificar el comportamiento implementado. Los resultados de investigación orientarán la elección de ese comportamiento.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Investigación</th><th scope="col">Salida para decidir</th><th scope="col">Elementos que dependen de ella</th></tr></thead><tbody><tr><td data-campo="Investigación">EXP-01 · Del correo a la confirmación</td><td data-campo="Salida para decidir">Producto y recepción reconstruyen casos y documentan salas, canales, reglas y autoridad de confirmación. Si una sala tiene compromisos que no se pueden conciliar, acordar cómo incorporarlos o acotar la cobertura.</td><td data-campo="Elementos que dependen de ella">DEP-01. Delimita HU-01, HU-04, HU-05, HU-06, TEC-03 y la necesidad de TEC-06.</td></tr><tr><td data-campo="Investigación">EXP-02 · Elegir una alternativa tras un conflicto</td><td data-campo="Salida para decidir">Producto y empleados observan en una maqueta si se comprende el resultado y se consigue otra sala. Una confusión recurrente obliga a revisar el paso correspondiente.</td><td data-campo="Elementos que dependen de ella">HIP-01. Condiciona el compromiso de autoservicio y la validación de HU-01, HU-02 y, si aplica, HU-04.</td></tr><tr><td data-campo="Investigación">EXP-03 · Confirmaciones simultáneas</td><td data-campo="Salida para decidir">TI reproduce concurrencia con datos ficticios y contrasta respuestas, estado persistido y nueva consulta. Si falta evidencia del solapamiento probado, se repite el ensayo.</td><td data-campo="Elementos que dependen de ella">RIE-01 y DEP-03. Condiciona la aceptación del mecanismo de HU-02 y su reutilización en HU-05.</td></tr></tbody></table></div>
+<p><strong>Condiciones de inicio y de verificación.</strong> Los diseños de consulta y atención por correo pueden estudiarse en paralelo con datos ficticios. Para verificar el recorrido de recepción se necesita la regla compartida de HU-02. Para ensayar la recuperación de HU-03 y TEC-02 se necesita una operación cuyo desenlace pueda consultarse. Las políticas de acceso y conservación deben resolverse antes de trabajar con datos reales. Producto y TI contrastarán también capacidad de operación y alternativas según DEP-03 y RIE-02.</p>
+<p><strong>Esfuerzo y preparación.</strong> Todos los elementos quedan pendientes de estimar. Faltan entorno técnico, decisiones sobre registro e identidad y una valoración del equipo que asumiría el servicio. Tras resolver la dependencia de cada elemento, el equipo podrá estimar su alcance con trabajo comparable. Las épicas agrupan las historias y el trabajo técnico compartido se cuenta una sola vez. Ningún elemento tiene preparación confirmada para ejecución. El orden de lectura sigue los recorridos del PRD. La prioridad corresponde a P5 y la selección del MVP a P6.</p>
+<h2 id="p4-v1-s31">Cobertura del PRD</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Requisito y criterios de P3</th><th scope="col">Trabajo que prevé cubrirlos</th><th scope="col">Condición de verificación</th></tr></thead><tbody><tr><td data-campo="Requisito y criterios de P3">RF-01 · CA1 a CA3</td><td data-campo="Trabajo que prevé cubrirlos">HU-01</td><td data-campo="Condición de verificación">Intervalo completo, entrada inválida y fuente inaccesible.</td></tr><tr><td data-campo="Requisito y criterios de P3">RF-02 · CA1 a CA3</td><td data-campo="Trabajo que prevé cubrirlos">HU-02 y HU-05</td><td data-campo="Condición de verificación">Mismo recurso, intervalos contiguos según regla, salas distintas y cruce entre canales.</td></tr><tr><td data-campo="Requisito y criterios de P3">RF-03 · CA1 a CA3</td><td data-campo="Trabajo que prevé cubrirlos">HU-02, HU-03 y HU-04</td><td data-campo="Condición de verificación">Conflicto, respuesta perdida y petición sin autorizar. La última variante está condicionada a DEP-01.</td></tr><tr><td data-campo="Requisito y criterios de P3">RF-04 · CA1 a CA3</td><td data-campo="Trabajo que prevé cubrirlos">HU-05 y HU-06</td><td data-campo="Condición de verificación">Alta, anulación y concurrencia visibles entre canales. El medio de incorporación depende de EXP-01 y DEP-02.</td></tr><tr><td data-campo="Requisito y criterios de P3">RF-05 · CA1 y CA2</td><td data-campo="Trabajo que prevé cubrirlos">TEC-03</td><td data-campo="Condición de verificación">Muestra con reintento y solicitud sin confirmar, seguida de un caso histórico con incompatibilidad.</td></tr><tr><td data-campo="Requisito y criterios de P3">RNF-01 · CA1</td><td data-campo="Trabajo que prevé cubrirlos">TEC-01, HU-03, HU-05 y HU-06</td><td data-campo="Condición de verificación">Validar acciones permitidas y denegadas en el backend con roles acordados.</td></tr><tr><td data-campo="Requisito y criterios de P3">RNF-02 · CA1 a CA3</td><td data-campo="Trabajo que prevé cubrirlos">HU-01, TEC-03 y TEC-04</td><td data-campo="Condición de verificación">Inspeccionar datos visibles, muestra de medición y tratamiento de registros vencidos. DEP-04 pendiente.</td></tr><tr><td data-campo="Requisito y criterios de P3">RNF-03 · CA1 y CA2</td><td data-campo="Trabajo que prevé cubrirlos">HU-01 y HU-02 en REC-01, HU-05 en REC-02</td><td data-campo="Condición de verificación">Completar el recorrido con teclado y verificar el conflicto con lector de pantalla en el entorno acordado.</td></tr><tr><td data-campo="Requisito y criterios de P3">RNF-04 · CA1 y CA2</td><td data-campo="Trabajo que prevé cubrirlos">HU-01, HU-03 y TEC-02</td><td data-campo="Condición de verificación">Contrastar indisponibilidad, estado guardado y consulta de soporte por referencia.</td></tr><tr><td data-campo="Requisito y criterios de P3">RNF-05 · CA1</td><td data-campo="Trabajo que prevé cubrirlos">TEC-05</td><td data-campo="Condición de verificación">Carga y límites pendientes en DEP-03. La aceptación cuantitativa exige fijarlos antes del ensayo.</td></tr></tbody></table></div>
+<h2 id="p4-v1-s33">Revisión</h2>
+<ul><li><strong>Del problema a la prueba.</strong> Se siguió NEC-01 y OBJ-03 hasta RF-02-CA1 y HU-02-CA1. El contraste usa dos sesiones, las respuestas a ambos empleados y la reserva persistida. HU-05 extiende esa comprobación a recepción.</li><li><strong>Cobertura.</strong> Se contrastaron los criterios de los cinco requisitos funcionales y los cinco transversales con la tabla anterior. Además del recorrido principal se revisaron las pérdidas de respuesta, la anulación, el fallo del registro y el histórico utilizado para medir solapamientos.</li><li><strong>Ajustes.</strong> Se vinculó la recuperación de soporte a la misma referencia que usa el empleado. Se dejó la integración externa como alternativa condicionada para evitar sumar de antemano dos soluciones al mismo problema de recepción.</li><li><strong>Pendientes y avance.</strong> Se revisaron las dependencias entre consulta, confirmación y recuperación sin encontrar ciclos que impidan comparar el trabajo. Siguen abiertas DEP-01 a DEP-04 y las tres pruebas de descubrimiento. P5 podrá comparar valor, evidencia y riesgo con estas condiciones visibles. Las estimaciones y la selección del MVP siguen pendientes.</li></ul></div>
+      </div>
+    </article>
+
+    <article id="p5" aria-labelledby="titulo-P5">
+      <header class="portada">
+        <div class="meta">P5 <span>/</span> v1
+          <span class="estado aprobada">Aprobada</span>
+        </div>
+        <h1 id="titulo-P5" tabindex="-1">Priorización</h1>
+        <p>La primera prioridad de producto es que una persona encuentre una sala libre y obtenga una confirmación fiable incluso si recepción intenta reservarla al mismo tiempo. Para decidir cómo cubrir el correo, la primera prioridad de investigación es seguir una petición hasta el registro donde queda confirmada.</p>
+        <div class="arte" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      </header>
+      
+      <div class="lectura">
+        <aside>
+          <nav aria-label="Secciones de Priorización"><h2>En esta fase</h2><a href="#p5-v1-s1">Qué decisión orienta esta prioridad</a><a href="#p5-v1-s5">Qué investigar primero</a><a href="#p5-v1-s8">Prioridad de las capacidades del portal</a><a href="#p5-v1-s10">Prioridad del trabajo técnico y operativo</a><a href="#p5-v1-s13">Qué cambiaría el orden</a><a href="#p5-v1-s15">Decisión pendiente para el MVP</a><a href="#p5-v1-s17">Revisión</a></nav>
+          <div class="base"><h3>Base de trabajo</h3><p>Backlog P4 v1 y PRD P3 v1 aprobados, objetivos y métricas de P1 v1, evidencias e hipótesis de P2 v1. Los tres experimentos siguen pendientes. Capacidad, esfuerzo y líneas base por determinar.</p><h3>Aprobación de v1</h3><p>mensaje del usuario «aprobado p5 continua p6».</p></div>
+        </aside>
+        <div class="texto"><h2 id="p5-v1-s1">Qué decisión orienta esta prioridad</h2>
+<p>El horizonte propuesto es la primera evaluación interna del recorrido completo, desde buscar una sala hasta comprobar el resultado con recepción. Interesan tres resultados de la visión aprobada: autonomía del empleado (OBJ-01), menos intervención por coincidencias (OBJ-02) y confirmaciones fiables (OBJ-03). EV-01 respalda que llegan peticiones coincidentes por correo. Su frecuencia, el coste para recepción y la adopción del autoservicio siguen abiertos. <a href="#p1">Visión</a></p>
+<p><strong>Método.</strong> Se usa orden cualitativo por grupos. Dentro de las capacidades de usuario se compara qué resultado se pierde al retirar cada una. El trabajo técnico se vincula al momento en que su ausencia impediría probar, medir u operar ese resultado. La investigación se ordena según las decisiones que desbloquea. Cada historia y cada trabajo técnico se considera una vez. Los grupos expresan prioridad para decidir el alcance y admiten empates. <a href="#p4">Backlog aprobado</a></p>
+<p><strong>Límite de la comparación.</strong> Todos los esfuerzos siguen pendientes de estimar. Faltan equipo, entorno, volumen en hora punta, sistema de identidad y fuentes de reservas. Por ello, las razones siguientes comparan valor, evidencia y riesgo. Una elección entre dos vías con el mismo resultado necesitará además una valoración de su coste de construcción y operación. Se desconoce la capacidad disponible para este horizonte.</p>
+<h2 id="p5-v1-s5">Qué investigar primero</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Orden de aprendizaje</th><th scope="col">Decisión que desbloquea</th><th scope="col">Por qué ocupa ese lugar</th></tr></thead><tbody><tr><td data-campo="Orden de aprendizaje">Primero · EXP-01, seguir una petición por correo</td><td data-campo="Decisión que desbloquea">Producto y recepción identifican compromisos previos, canales, permisos y reglas para cada sala. Con esa evidencia se podrá valorar HU-04, HU-05 y TEC-06.</td><td data-campo="Por qué ocupa ese lugar">HIP-02 afecta incluso a una consulta técnicamente correcta. Una sola fuente de confirmaciones omitida puede invalidar la disponibilidad de toda una sala.</td></tr><tr><td data-campo="Orden de aprendizaje">Después de identificar el recorrido habitual · EXP-02, probar el conflicto con empleados</td><td data-campo="Decisión que desbloquea">Producto contrasta HIP-01 y si el empleado entiende qué sala ha conseguido. Si precisa autorización o ayuda, se revisará el recorrido antes de comprometer autoservicio.</td><td data-campo="Por qué ocupa ese lugar">EV-01 recoge la necesidad de consultar. El beneficio esperado de HU-02 y HU-03 depende de que el usuario comprenda el resultado.</td></tr><tr><td data-campo="Orden de aprendizaje">En cuanto exista un mecanismo candidato y un entorno · EXP-03, probar confirmaciones simultáneas</td><td data-campo="Decisión que desbloquea">TI contrasta RIE-01 observando dos respuestas, la reserva persistida y una nueva consulta. Un resultado incompatible o inconcluso deja pendiente la elección técnica.</td><td data-campo="Por qué ocupa ese lugar">La integridad es esencial para todos los canales. EXP-02 y EXP-03 pueden avanzar en paralelo cuando estén disponibles sus respectivas entradas.</td></tr></tbody></table></div>
+<p>Las tres pruebas conservan sus reglas de decisión. La prioridad otorgada refleja el coste de tomar una decisión equivocada. Los resultados siguen pendientes. <a href="#p2">Diseños de validación</a></p>
+<h2 id="p5-v1-s8">Prioridad de las capacidades del portal</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Grupo</th><th scope="col">Candidato</th><th scope="col">Valor, respaldo y compensación</th></tr></thead><tbody><tr><td data-campo="Grupo">1 · Recorrido esencial</td><td data-campo="Candidato">HU-01 · Consultar el intervalo completo</td><td data-campo="Valor, respaldo y compensación">Responde directamente a EV-01 y NEC-01. Mostrar una sala ocupada durante parte de la reunión como libre trasladaría al portal el problema del correo. DEP-01 delimita salas y horarios fiables.</td></tr><tr><td data-campo="Grupo">1 · Recorrido esencial</td><td data-campo="Candidato">HU-02 · Confirmar o elegir otra sala</td><td data-campo="Valor, respaldo y compensación">Junto con HU-01 permite comprobar OBJ-01 y OBJ-03. Si dos personas ven la sala libre, el resultado al confirmar determina quién puede contar con ella. Empata con la consulta en valor para el recorrido. Requiere acceso autorizado y validación de RIE-01 mediante EXP-03.</td></tr><tr><td data-campo="Grupo">1 · Cobertura de los canales de esas salas</td><td data-campo="Candidato">HU-05 · Registrar el correo desde recepción</td><td data-campo="Valor, respaldo y compensación">RF-04 exige que los compromisos de recepción sean visibles. Esta vía manual merece comparación inicial porque EV-01 identifica el correo como canal actual. Su viabilidad depende de que recepción pueda registrar cada confirmación antes de comunicarla. Si EXP-01 lo contradice, cambia la prioridad relativa de TEC-06.</td></tr><tr><td data-campo="Grupo">2 · Fiabilidad tras una incidencia</td><td data-campo="Candidato">HU-03 · Recuperar la confirmación</td><td data-campo="Valor, respaldo y compensación">RF-03 protege al empleado que pierde la respuesta después de guardarse su reserva. El resultado depende de una confirmación persistida y de los permisos sobre la referencia. Repetir el envío debe conservar la reserva original.</td></tr><tr><td data-campo="Grupo">2 · Mantener la disponibilidad</td><td data-campo="Candidato">HU-06 · Reflejar una anulación</td><td data-campo="Valor, respaldo y compensación">Una anulación autorizada devuelve la franja al inventario disponible. Requiere una reserva previa y reglas de DEP-01. Comparte grupo con HU-03. Faltan datos sobre anulaciones y cortes para ordenar sus beneficios. Ambas condiciones del PRD deben preservarse allí donde aplique el recorrido.</td></tr><tr><td data-campo="Grupo">Condicionada por las reglas</td><td data-campo="Candidato">HU-04 · Mostrar la autorización pendiente</td><td data-campo="Valor, respaldo y compensación">Solo aporta valor en las salas o perfiles sujetos a aprobación. Si EXP-01 los identifica dentro del ámbito considerado, distinguir petición y confirmación pasa a ser esencial para ese recorrido. El circuito de aprobación completo exigiría definición en el PRD.</td></tr></tbody></table></div>
+<h2 id="p5-v1-s10">Prioridad del trabajo técnico y operativo</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Momento en que resulta necesario</th><th scope="col">Candidato</th><th scope="col">Qué decisión protege y qué queda pendiente</th></tr></thead><tbody><tr><td data-campo="Momento en que resulta necesario">Con el recorrido esencial</td><td data-campo="Candidato">TEC-01 · Permisos del backend</td><td data-campo="Qué decisión protege y qué queda pendiente">El acceso por rol y por reserva se necesita para confirmar, actuar desde recepción y recuperar una referencia propia (RNF-01). DEP-01 y DEP-02 fijan las facultades y el sistema de identidad. La consulta protege los detalles de reservas ajenas.</td></tr><tr><td data-campo="Momento en que resulta necesario">Antes de evaluar los objetivos</td><td data-campo="Candidato">TEC-03 · Reconstruir la actividad semanal</td><td data-campo="Qué decisión protege y qué queda pendiente">Sin solicitudes únicas, canal, intervención y vigencia, un descenso de correos podría confundirse con mejora aunque quedaran solicitudes sin resolver. Permite calcular MET-01 a MET-03. DEP-01 determina la cobertura de canales y DEP-04 el tratamiento de los datos.</td></tr><tr><td data-campo="Momento en que resulta necesario">Para operar con reservas reales</td><td data-campo="Candidato">TEC-02 · Resolver incidencias por referencia</td><td data-campo="Qué decisión protege y qué queda pendiente">Soporte debe distinguir un fallo antes de guardar de una respuesta perdida después de guardar. Comparte con HU-03 la referencia de la operación. DEP-03 debe aportar entorno y responsable de soporte.</td></tr><tr><td data-campo="Momento en que resulta necesario">Antes de utilizar datos reales</td><td data-campo="Candidato">TEC-04 · Aplicar conservación y acceso</td><td data-campo="Qué decisión protege y qué queda pendiente">RNF-02 exige acordar y comprobar el tratamiento de registros y copias. Puede estudiarse la consulta con datos ficticios mientras el responsable del servicio y TI resuelven DEP-04. La falta de un plazo acordado impide cerrar esta aceptación.</td></tr><tr><td data-campo="Momento en que resulta necesario">Antes de aceptar la capacidad ofrecida</td><td data-campo="Candidato">TEC-05 · Verificar capacidad</td><td data-campo="Qué decisión protege y qué queda pendiente">RNF-05 exige medir bajo una carga representativa manteniendo RF-02. El esfuerzo depende de cómo se use el servicio en hora punta. Mientras falten perfil, entorno y umbrales de DEP-03 queda abierta la aceptación de rendimiento.</td></tr><tr><td data-campo="Momento en que resulta necesario">Condicionada por la fuente de reservas</td><td data-campo="Candidato">TEC-06 · Incorporar un registro externo</td><td data-campo="Qué decisión protege y qué queda pendiente">Si la vía de HU-05 cubre los compromisos de las salas y es sostenible, la integración queda diferida. Si un sistema externo confirma reservas de forma independiente, TEC-06 pasa a competir por prioridad esencial para esas salas. Harían falta contrato, permisos y validación de fallos en DEP-02.</td></tr></tbody></table></div>
+<p>La posición de cada control indica cuándo se necesita su evidencia. Quien valore HU-01, HU-02 y HU-05 debe incluir los criterios de teclado y lector de pantalla de RNF-03 y el comportamiento ante una fuente inaccesible. TEC-01 sirve a ambos recorridos. TEC-02 y HU-03 comparten el mismo resultado persistido. Se estimarán por separado las partes específicas de cada uno para evitar duplicidades. <a href="#p3">Requisitos y aceptación</a></p>
+<h2 id="p5-v1-s13">Qué cambiaría el orden</h2>
+<ul><li><strong>Cobertura del correo.</strong> Si recepción puede registrar los compromisos al emitirlos, HU-05 permite estudiar el recorrido sin depender de un contrato externo. Si tiene que transcribir un segundo registro con retraso, la sala puede aparecer libre durante ese desfase. Producto y TI deben comparar integración, cambio del proceso o reducción del ámbito. Una sala sin cobertura fiable sigue teniendo disponibilidad desconocida.</li><li><strong>Autorización.</strong> Si las salas habituales requieren visto bueno, HU-04 sube al grupo esencial para ellas. Si las salas candidatas admiten confirmación directa, se puede diferir esa variante. Producto y recepción deben documentar quién confirma antes de proponer la selección.</li><li><strong>Esfuerzo y operación.</strong> Una herramienta ya disponible con las garantías de RF-02 y RF-04 podría cambiar el coste relativo del registro manual y la integración. TI y recepción deben contrastar configuración, mantenimiento, trabajo por petición y capacidad del operador. Si ninguna vía es sostenible, corresponde reconsiderar las salas cubiertas antes de comprometer construcción.</li><li><strong>Resultados de las pruebas.</strong> Si EXP-02 revela que se interpreta un conflicto como confirmación, la comprensión del resultado necesita revisión antes de ampliar cobertura. Si EXP-03 deja dos compromisos vigentes, sigue abierta la decisión técnica de HU-02 y HU-05 para cualquier sala afectada.</li></ul>
+<h2 id="p5-v1-s15">Decisión pendiente para el MVP</h2>
+<p>P6 podrá usar este orden para contrastar un recorrido completo con las salas, los canales y la capacidad que se puedan justificar. La selección deberá conservar una vía fiable para los compromisos de recepción, una respuesta inequívoca al empleado y las condiciones de calidad y medición aplicables. Producto y recepción deben concretar DEP-01. TI y el responsable del servicio deben aclarar DEP-02 a DEP-04 y aportar una valoración de esfuerzo. Es posible proponer un alcance condicionado mientras esas decisiones estén identificadas. La viabilidad de construirlo y operarlo sigue pendiente.</p>
+<h2 id="p5-v1-s17">Revisión</h2>
+<ul><li><strong>Cobertura.</strong> Se contrastaron las seis historias, los seis trabajos técnicos y los tres experimentos con P4 v1. En el caso de dos peticiones coincidentes, HU-01 informa, HU-02 resuelve la confirmación y HU-05 incorpora a recepción a la misma regla. La evidencia de integridad procede de EXP-03 cuando se ejecute.</li><li><strong>Ajuste.</strong> Se distinguió la prioridad esencial de tener cubiertos los compromisos de las salas de la preferencia provisional por introducir el correo mediante HU-05. TEC-06 queda sujeto a la fuente efectiva. Esto evita sumar ambas soluciones como si siempre fueran necesarias.</li><li><strong>Coherencia.</strong> Se preservaron permisos, accesibilidad, recuperación, conservación, rendimiento y medición con sus condiciones del PRD. La prioridad del recorrido y el momento de verificar cada control responden a preguntas distintas. El tamaño de las épicas y el trabajo compartido no se sumaron a las historias.</li><li><strong>Límites.</strong> Se revisaron las decisiones que podrían invertir la preferencia entre registro manual e integración y activar la variante de autorización. Faltan pruebas y estimaciones para comprometer alcance. La priorización queda en revisión para decidir el paso a P6.</li></ul></div>
+      </div>
+    </article>
+
+    <article id="p6" aria-labelledby="titulo-P6">
+      <header class="portada">
+        <div class="meta">P6 <span>/</span> v1
+          <span class="estado aprobada">Aprobada</span>
+        </div>
+        <h1 id="titulo-P6" tabindex="-1">MVP</h1>
+        <p>Piloto interno de reserva directa para salas cuyos compromisos puedan conciliarse. El empleado consulta y confirma en la web. Recepción registra los correos en el mismo backend antes de responder. La decisión de ampliar dependerá de la autonomía observada, la intervención de recepción y la fiabilidad de las confirmaciones.</p>
+        <div class="arte" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      </header>
+      
+      <div class="lectura">
+        <aside>
+          <nav aria-label="Secciones de MVP"><h2>En esta fase</h2><a href="#p6-v1-s1">Qué podrá hacer el empleado</a><a href="#p6-v1-s5">Alcance del piloto</a><a href="#p6-v1-s8">Qué tendrá que hacer recepción</a><a href="#p6-v1-s11">Condiciones antes de construir o abrir el piloto</a><a href="#p6-v1-s14">Cómo decidir si merece la pena ampliar</a><a href="#p6-v1-s20">Revisión</a></nav>
+          <div class="base"><h3>Base de trabajo</h3><p>Prioridades P5 v1 aprobadas, backlog P4 v1, PRD P3 v1, descubrimiento P2 v1 y visión P1 v1 aprobados. EV-01 describe peticiones coincidentes. EXP-01 a EXP-03 siguen pendientes.</p><h3>Aprobación de v1</h3><p>mensaje del usuario «aprobado p6 contuna con p7».</p></div>
+        </aside>
+        <div class="texto"><h2 id="p6-v1-s1">Qué podrá hacer el empleado</h2>
+<p>Un empleado autorizado elige el día y el intervalo de su reunión, encuentra una sala disponible durante todo ese intervalo y obtiene una referencia de reserva. Si recepción u otro empleado acaba de ocuparla, conserva el horario para elegir otra. Si pierde la respuesta después de confirmar, puede recuperar la referencia original.</p>
+<p><strong>Ámbito propuesto.</strong> Empleados que puedan reservar directamente y recepción para un conjunto identificable de salas. Cada sala debe tener reglas de uso conocidas, compromisos previos conciliados y un procedimiento que cubra todas las confirmaciones nuevas. El inventario y los perfiles concretos dependen de EXP-01. Si ninguna sala cumple esas condiciones, se revisará el alcance antes de comprometer construcción.</p>
+<p><strong>Qué se pretende aprender.</strong> HIP-01 pregunta si el empleado resuelve la reserva habitual sin ayuda. HIP-02 pregunta si el registro puede reflejar todos los compromisos de las salas seleccionadas. La utilidad del autoservicio depende de ambas. La elección del registro manual para los correos sigue la preferencia condicionada de P5. <a href="#p5">Priorización aprobada</a></p>
+<h2 id="p6-v1-s5">Alcance del piloto</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Selección propuesta</th><th scope="col">Trabajo y requisitos</th><th scope="col">Qué se perdería al retirarlo</th></tr></thead><tbody><tr><td data-campo="Selección propuesta">Incluir consulta por intervalo y confirmación con alternativa</td><td data-campo="Trabajo y requisitos">HU-01 y HU-02. RF-01, RF-02, RF-03 y RNF-03. REC-01 incluye intervalo inválido, solapamiento parcial, envío simultáneo y fuente desconocida.</td><td data-campo="Qué se perdería al retirarlo">El empleado no podría comprobar la sala para toda la reunión o saber si ha conseguido reservarla. Se conservan el uso con teclado y el anuncio del conflicto con lector de pantalla.</td></tr><tr><td data-campo="Selección propuesta">Incluir recuperación tras una respuesta perdida</td><td data-campo="Trabajo y requisitos">HU-03 y TEC-02. RF-03 y RNF-04. El titular recupera el desenlace por la misma referencia. Soporte autorizado puede aclarar una incidencia al restablecerse el registro.</td><td data-campo="Qué se perdería al retirarlo">Un empleado podría dar por fallida una reserva que sí quedó confirmada. HU-03 y soporte comparten la referencia y el estado persistido.</td></tr><tr><td data-campo="Selección propuesta">Incluir registro de correos y anulación por recepción</td><td data-campo="Trabajo y requisitos">HU-05 y HU-06. RF-02 y RF-04. En REC-02, recepción localiza una solicitud existente o registra la nueva antes de comunicar su confirmación. Una anulación autorizada libera la franja si no quedan otros impedimentos.</td><td data-campo="Qué se perdería al retirarlo">El empleado podría ver una sala libre que ya se prometió por correo o perder una franja que ya se liberó. La misma regla de concurrencia cubre ambos canales.</td></tr><tr><td data-campo="Selección propuesta">Incluir acceso por rol y protección de datos</td><td data-campo="Trabajo y requisitos">TEC-01 y TEC-04. RNF-01 y RNF-02. El backend comprueba titular y facultades. La consulta ajena solo revela ocupación. Se aplica el tratamiento acordado para registros, mediciones y copias.</td><td data-campo="Qué se perdería al retirarlo">Recuperar referencias o actuar por otra persona expondría información o permitiría cambios indebidos. Falta acordar la identidad y la conservación antes de usar datos reales.</td></tr><tr><td data-campo="Selección propuesta">Incluir medición y verificación de capacidad</td><td data-campo="Trabajo y requisitos">TEC-03 y TEC-05. RF-05 y RNF-05. Se contabilizan solicitudes, intervenciones y vigencia de confirmaciones. Se verifican consulta y confirmación bajo la carga acordada para el piloto.</td><td data-campo="Qué se perdería al retirarlo">Faltarían la base para evaluar el valor y la evidencia de que el servicio soporta su uso previsto manteniendo RF-02.</td></tr><tr><td data-campo="Selección propuesta">Excluir salas que necesitan autorización previa</td><td data-campo="Trabajo y requisitos">HU-04 queda fuera de esta versión. RF-03 sigue exigiendo que una petición pendiente jamás aparezca confirmada. Solo se habilita el recorrido directo donde esté autorizado.</td><td data-campo="Qué se perdería al retirarlo">Si EXP-01 identifica una sala que requiere visto bueno, quedará fuera del piloto. Incluirla exigiría reconsiderar esta selección y definir el circuito aplicable.</td></tr><tr><td data-campo="Selección propuesta">Diferir conexión automática a un registro externo</td><td data-campo="Trabajo y requisitos">TEC-06 queda fuera de esta versión. RF-04 se cubre mediante HU-05 y HU-06 para el ámbito conciliado.</td><td data-campo="Qué se perdería al retirarlo">Si otro sistema puede comprometer una sala al margen de recepción, se retira esa sala o se vuelve a decidir el alcance y la integración antes de ofrecerla.</td></tr></tbody></table></div>
+<p>Los criterios detallados de aceptación siguen en el <a href="#p3">PRD</a> y en el <a href="#p4">backlog</a>. El piloto se limita a estas capacidades. Las exclusiones de visión para asistentes, ocupación física y otros recursos siguen vigentes.</p>
+<h2 id="p6-v1-s8">Qué tendrá que hacer recepción</h2>
+<p>Antes de habilitar una sala, recepción cotejaría las reservas futuras vigentes con el registro del piloto. Durante el uso, comprobaría la referencia de cada correo, registraría las nuevas confirmaciones antes de responder y reflejaría las anulaciones. Si el registro cae o la cobertura queda en duda, la sala pasa a disponibilidad desconocida y se suspende su confirmación hasta conciliar el estado.</p>
+<p>Se explicará a los participantes qué salas y horarios cubre el piloto, qué identifica una confirmación y a quién acudir con una referencia dudosa. Se acordará con recepción quién cubre esa tarea y cuántas intervenciones puede asumir. Conviene registrar también el tiempo dedicado a introducir correos y resolver excepciones. Una bajada de MET-02 podría coexistir con más trabajo de transcripción. La viabilidad de esa operación solo se podrá valorar para el volumen observado.</p>
+<h2 id="p6-v1-s11">Condiciones antes de construir o abrir el piloto</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Dependencia</th><th scope="col">Evidencia pendiente y rol propuesto</th><th scope="col">Qué condiciona</th></tr></thead><tbody><tr><td data-campo="Dependencia">DEP-01 · Salas, canales y reglas</td><td data-campo="Evidencia pendiente y rol propuesto">Producto y recepción reconstruyen casos en EXP-01, concilian las reservas previas e identifican salas de reserva directa, horarios, reglas entre reuniones y facultades de anulación. EXP-02 comprueba que los empleados distinguen conflicto y confirmación.</td><td data-campo="Qué condiciona">Comprometer el alcance real de REC-01 y REC-02 y sostener la operación por correo. Si la cobertura falla, se reduce el ámbito o se revisa el MVP.</td></tr><tr><td data-campo="Dependencia">DEP-02 · Identificación</td><td data-campo="Evidencia pendiente y rol propuesto">TI y recepción comprueban cómo reconocer titular, empleado y operador y cómo denegar acciones sin permiso en el backend. Se identifica cualquier fuente externa capaz de confirmar para las salas candidatas.</td><td data-campo="Qué condiciona">Aceptar TEC-01 y la vía manual elegida para HIP-02. El mecanismo de identidad queda pendiente.</td></tr><tr><td data-campo="Dependencia">DEP-03 · Entorno, operación y capacidad</td><td data-campo="Evidencia pendiente y rol propuesto">TI prepara EXP-03 y contrasta dos solicitudes concurrentes. TI, producto y recepción acuerdan carga y umbrales, verifican respuesta a caídas, designan soporte y estiman construcción y operación.</td><td data-campo="Qué condiciona">Aceptar integridad, recuperación y rendimiento. Capacidad, recursos y esfuerzo siguen sin confirmar.</td></tr><tr><td data-campo="Dependencia">DEP-04 · Datos del piloto</td><td data-campo="Evidencia pendiente y rol propuesto">Responsable del servicio y TI acuerdan acceso, minimización, conservación y tratamiento de copias. Comprueban los criterios con datos ficticios antes de usar datos personales.</td><td data-campo="Qué condiciona">Recoger la línea base e iniciar uso real cuando impliquen datos personales.</td></tr></tbody></table></div>
+<p>Los roles están por asignar. EXP-01, EXP-02 y EXP-03 son validaciones previas diseñadas en <a href="#p2">descubrimiento</a>. La prueba de concurrencia puede demostrar la propiedad técnica en el entorno ensayado. El efecto sobre el trabajo cotidiano requiere reservas reales.</p>
+<h2 id="p6-v1-s14">Cómo decidir si merece la pena ampliar</h2>
+<p><strong>Población y comparación.</strong> Producto y recepción compararían solicitudes únicas en las mismas salas, horarios y canales, antes y durante el piloto. Para la línea base, reconstruirían un periodo del proceso por correo con EXP-01. Antes del primer uso evaluado deberán acordar por escrito las semanas de observación, volumen mínimo, cobertura de los canales y mejoras mínimas relevantes según la variación de esa línea base. Si la intervención inicial por coincidencias ya es cero, deberán acordar antes de medir cómo evaluar ese objetivo sin exigir una reducción imposible. Estas decisiones bloquean el inicio de la evaluación.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Pregunta</th><th scope="col">Medida y comprobación</th></tr></thead><tbody><tr><td data-campo="Pregunta">¿Consiguen los empleados reservar con más autonomía? HIP-01, OBJ-01</td><td data-campo="Medida y comprobación">MET-01, porcentaje semanal de solicitudes únicas que acaban confirmadas sin recepción sobre todas las iniciadas. TEC-03 incluye las que quedan sin confirmar y deduplica reintentos.</td></tr><tr><td data-campo="Pregunta">¿Interviene menos recepción por coincidencias? OBJ-02</td><td data-campo="Medida y comprobación">MET-02, solicitudes únicas con esa intervención por cada 100 solicitudes semanales. Recepción clasifica el motivo con la misma regla en ambos periodos y contrasta el resultado con su carga de registro manual.</td></tr><tr><td data-campo="Pregunta">¿Son fiables las confirmaciones? HIP-02, OBJ-03</td><td data-campo="Medida y comprobación">MET-03, pares de reservas confirmadas simultáneamente vigentes cuyos intervalos se solapan en la misma sala, por semana. Conciliar portal y correo e incluir la vigencia histórica aunque después se anule una reserva. Una semana sin solicitudes se identifica expresamente.</td></tr></tbody></table></div>
+<p>Las definiciones canónicas están en la <a href="#p1">visión</a>. Antes de interpretar resultados, producto comprobará el recuento con los casos ficticios de RF-05 y con las confirmaciones de recepción. Un canal sin conciliar impide interpretar un cero en MET-03. La conclusión solo será aplicable a las salas y perfiles de reserva directa observados.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Resultado</th><th scope="col">Regla propuesta</th><th scope="col">Decisión</th></tr></thead><tbody><tr><td data-campo="Resultado">Éxito</td><td data-campo="Regla propuesta">Con cobertura y exposición suficientes, MET-01 y MET-02 cumplen los criterios acordados de antemano, MET-03 es cero, las confirmaciones se concilian y recepción puede sostener el trabajo manual.</td><td data-campo="Decisión">Proponer ampliación a salas de características equivalentes y revisar su capacidad operativa antes de incorporarlas.</td></tr><tr><td data-campo="Resultado">Evidencia contraria</td><td data-campo="Regla propuesta">Con medición válida y suficiente, ambos objetivos de valor quedan por debajo de lo acordado, o se comprueba que la operación manual no puede cubrir las confirmaciones. Una doble confirmación comprobada rompe la condición de integridad aunque mejore la autonomía.</td><td data-campo="Decisión">Revisar el recorrido o la cobertura según el fallo. Ante doble confirmación o registro incompleto, suspender nuevas confirmaciones de las salas afectadas, conciliar los compromisos y verificar la corrección antes de reabrirlas.</td></tr><tr><td data-campo="Resultado">Inconcluso</td><td data-campo="Regla propuesta">Pocas solicitudes, canales sin evidencia suficiente o señales mixtas entre autonomía e intervención, sin fallo de integridad demostrado.</td><td data-campo="Decisión">Mantener el ámbito sin ampliar. Corregir medición o estudiar la discrepancia con recepción y acordar una nueva observación antes de recoger más datos.</td></tr></tbody></table></div>
+<p><strong>Estado de la evaluación.</strong> Diseñada y pendiente de línea base, criterios de suficiencia, umbrales y ejecución. El visto bueno al alcance permite planificar. La apertura a empleados dependerá de las comprobaciones funcionales y operativas y de que los criterios de evaluación estén acordados.</p>
+<h2 id="p6-v1-s20">Revisión</h2>
+<ul><li><strong>Cobertura.</strong> Se siguieron la reserva del empleado y la confirmación por correo para la misma franja, además del reintento tras un corte y la anulación. Se contrastaron las seis historias y los seis trabajos técnicos con P5. La propuesta incluye cinco de cada tipo y delimita las dos exclusiones.</li><li><strong>Ajuste de alcance.</strong> Se hizo explícito que una sala con aprobaciones o compromisos externos sin conciliar queda fuera de la selección. Así, la ausencia de HU-04 o TEC-06 no deja una sala habilitada con disponibilidad engañosa. No se precisa modificar las prioridades aprobadas.</li><li><strong>Medición.</strong> Se revisó el caso de mejora aparente por correos ausentes, el de una línea base de intervención igual a cero y el de mayor autonomía con doble confirmación. Las reglas distinguen aprendizaje, aceptación técnica y decisión de apertura.</li><li><strong>Entrada para P7.</strong> El alcance permite preparar un plan condicionado a las salas elegibles, la capacidad de recepción y TI, las pruebas de P2 y la línea base. Quedan pendientes responsables, estimaciones y criterios cuantitativos antes de comprometer fechas o lanzamiento.</li></ul></div>
+      </div>
+    </article>
+
+    <article id="p7" aria-labelledby="titulo-P7">
+      <header class="portada">
+        <div class="meta">P7 <span>/</span> v1
+          <span class="estado aprobada">Aprobada</span>
+        </div>
+        <h1 id="titulo-P7" tabindex="-1">Plan de ejecución</h1>
+        <p>El primer hito es identificar salas que se puedan reservar directamente y cuyas confirmaciones controle recepción. El plan enlaza esa decisión con el desarrollo de la web y el backend, los ensayos entre canales, la apertura del piloto y la revisión de resultados. La fecha de apertura depende de recursos y evidencias aún pendientes.</p>
+        <div class="arte" aria-hidden="true"><i></i><i></i><i></i><b></b></div>
+      </header>
+      
+      <div class="lectura">
+        <aside>
+          <nav aria-label="Secciones de Plan de ejecución"><h2>En esta fase</h2><a href="#p7-v1-s1">Qué se entregará y a quién</a><a href="#p7-v1-s3">Hitos y evidencia de salida</a><a href="#p7-v1-s6">Entrega próxima · HIT-01</a><a href="#p7-v1-s10">Capacidad y calendario</a><a href="#p7-v1-s14">Qué debe comprobarse para abrir</a><a href="#p7-v1-s17">Incidencias, recuperación y evaluación</a><a href="#p7-v1-s22">Revisión</a></nav>
+          <div class="base"><h3>Base de trabajo</h3><p>MVP P6 v1 y prioridades P5 v1 aprobados. Se conservan las historias y criterios de P4 v1 y P3 v1, los experimentos de P2 v1 y las métricas de P1 v1. Todos los hitos están pendientes.</p><h3>Aprobación de v1</h3><p>mensaje del usuario «aprobado» en respuesta a la solicitud de aprobación final de P7 v1.</p></div>
+        </aside>
+        <div class="texto"><h2 id="p7-v1-s1">Qué se entregará y a quién</h2>
+<p>El resultado previsto es un piloto interno en el que un empleado consulta una sala, reserva el intervalo completo y recibe una referencia recuperable. Recepción registra los correos antes de responder y anula reservas según las reglas acordadas. Si ambos canales intentan confirmar compromisos incompatibles, solo uno puede obtener la sala. El piloto se limita a salas de reserva directa cuyos compromisos puedan conciliarse. Las salas sujetas a aprobación (HU-04) y la integración automática con un registro externo (TEC-06) quedan fuera de la versión. <a href="#p6">Alcance aprobado</a></p>
+<h2 id="p7-v1-s3">Hitos y evidencia de salida</h2>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Hito</th><th scope="col">Entrada y trabajo</th><th scope="col">Entregable que permite avanzar</th><th scope="col">Quién prepara y quién valida</th></tr></thead><tbody><tr><td data-campo="Hito">HIT-01 · Identificar las salas elegibles</td><td data-campo="Entrada y trabajo">Con acceso acordado a casos, EXP-01 y DEP-01. Aclarar identidad, fuentes y tratamiento de datos (DEP-02 y DEP-04).</td><td data-campo="Entregable que permite avanzar">Ficha por sala con reglas, canales, compromisos previos, facultades de confirmación y anulación. Recepción explica cómo registrará cada correo antes de responder. Se documenta qué falta para medir el proceso actual.</td><td data-campo="Quién prepara y quién valida">Producto y recepción preparan. Recepción valida el recorrido y TI contrasta las fuentes.</td></tr><tr><td data-campo="Hito">HIT-02 · Validar autoservicio e integridad</td><td data-campo="Entrada y trabajo">Con un recorrido candidato, EXP-02 prueba en maqueta la elección de otra sala tras un conflicto. Con un mecanismo candidato y entorno de prueba, EXP-03 contrasta solicitudes simultáneas. Resolver viabilidad operativa y capacidad inicial en DEP-03.</td><td data-campo="Entregable que permite avanzar">Evidencia de qué sala creen haber conseguido los empleados y de qué compromiso quedó guardado en cada ensayo técnico. Si hay confusión se ajusta y repite la prueba. Si dos peticiones incompatibles se confirman, se corrige el mecanismo antes de aceptarlo.</td><td data-campo="Quién prepara y quién valida">Producto y empleados validan comprensión. TI valida integridad. Responsable del servicio revisa recursos para construir.</td></tr><tr><td data-campo="Hito">HIT-03 · Reservar y recuperar desde la web</td><td data-campo="Entrada y trabajo">Con reglas del ámbito, acceso definido y mecanismo validado, implementar HU-01, HU-02, HU-03 y TEC-01. Incorporar la captura de solicitudes de TEC-03 al recorrido.</td><td data-campo="Entregable que permite avanzar">REC-01 probado de extremo a extremo. Registro y pantalla concuerdan ante intervalo parcialmente ocupado, conflicto o corte después de guardar. El titular recupera la misma referencia. Comprobar permisos en el backend, privacidad, teclado y anuncio del conflicto.</td><td data-campo="Quién prepara y quién valida">Equipo de desarrollo de la web y el backend prepara. Producto acepta el recorrido con empleados y TI verifica el estado persistido.</td></tr><tr><td data-campo="Hito">HIT-04 · Incorporar a recepción y preparar operación</td><td data-campo="Entrada y trabajo">Con confirmación compartida disponible, completar HU-05, HU-06, TEC-02 y TEC-03. Completar TEC-04 y TEC-05 con política de datos, umbrales y carga acordados.</td><td data-campo="Entregable que permite avanzar">REC-02 permite confirmar un correo y reflejar una anulación. Ensayo simultáneo entre recepción y empleado, ensayo de caída, recuperación por referencia, contraste de métricas y comprobaciones de conservación y carga.</td><td data-campo="Quién prepara y quién valida">Desarrollo y soporte preparan. Recepción valida operación y conciliación. Producto valida medición. TI valida calidad técnica.</td></tr><tr><td data-campo="Hito">HIT-05 · Decidir la apertura y activar las salas aceptadas</td><td data-campo="Entrada y trabajo">Con HIT-03 y HIT-04 aceptados, aplicar las condiciones de apertura que figuran abajo. Conciliar de nuevo las reservas vigentes y los cambios ocurridos desde HIT-01.</td><td data-campo="Entregable que permite avanzar">Decisión registrada por sala y perfil. Si se autoriza abrir, recepción comunica el ámbito, cómo reconocer la confirmación y cómo consultar una incidencia. Conservar evidencia de la primera operación y de su correspondencia con el registro.</td><td data-campo="Quién prepara y quién valida">Producto y recepción presentan la evidencia. La persona designada para responder por el servicio decide. TI habilita el ámbito autorizado.</td></tr><tr><td data-campo="Hito">HIT-06 · Evaluar el piloto</td><td data-campo="Entrada y trabajo">Tras la ventana y exposición acordadas en HIT-05, reunir MET-01 a MET-03, carga manual y cobertura de canales.</td><td data-campo="Entregable que permite avanzar">Comparación con la línea base y decisión motivada de proponer ampliación, revisar el recorrido o continuar observando. Incluir incidencias de integridad aun cuando se hayan corregido.</td><td data-campo="Quién prepara y quién valida">Producto prepara, recepción contrasta y TI verifica registros. La persona responsable del servicio decide el siguiente paso.</td></tr></tbody></table></div>
+<p><strong>Dependencias y paralelismo.</strong> El estudio de comprensión y la prueba técnica de HIT-02 pueden coincidir si están disponibles empleados, TI y entorno. La preparación de la línea base también puede avanzar desde HIT-01 cuando se cumpla DEP-04. El ensayo entre canales necesita una confirmación persistida de HIT-03. La verificación de carga necesita parámetros fijados antes de medir. Los controles de datos se aplican antes del primer acceso real, aunque la aceptación del producto completo se documente en HIT-04. <a href="#p3">Criterios del PRD</a></p>
+<h2 id="p7-v1-s6">Entrega próxima · HIT-01</h2>
+<p><strong>Pregunta de salida.</strong> ¿Para qué salas puede garantizar recepción que toda confirmación vigente será visible al empleado que consulta? La respuesta esperada es una lista comprobable con sus excepciones, incluso si ninguna sala resulta elegible.</p>
+<ol><li>Producto y recepción acuerdan interlocutores, salas candidatas, canales y muestra. TI identifica qué sistemas podrían emitir compromisos. Para consultar registros reales se necesita acceso autorizado y haber resuelto el tratamiento aplicable en DEP-04. Mientras tanto se pueden preparar las fichas y usar casos ficticios para ensayar el método.</li><li>Recepción reconstruye una solicitud habitual y una coincidencia cuando haya un caso disponible. Sigue petición, decisión, confirmación y posibles anulaciones. Anota sala, intervalo, canal y referencia mínima. Identifica quién puede confirmar directamente, qué compromisos futuros ya existen y quién cubre el registro durante el horario acordado.</li><li>Producto contrasta con recepción qué solicitudes quedarían fuera y qué datos sirven para la línea base. Para medir frecuencias tomará todas las solicitudes del periodo elegido. Los casos escogidos por contener conflictos sirven para explicar el recorrido.</li><li>Recepción valida las fichas y TI señala fuentes externas pendientes de comprobar. Una sala pasa a candidata para el piloto cuando tiene reglas identificadas, compromisos conciliables y un único procedimiento fiable de confirmación. Si ninguna cumple, producto presenta el impacto para revisar P6 antes de comprometer construcción.</li></ol>
+<p><strong>Preparación real.</strong> El experimento está diseñado. Faltan disponibilidad de recepción, responsable de los datos, acceso a las fuentes y valoración del esfuerzo de revisar la muestra. Producto debe obtener esos datos antes de fijar el inicio y la duración de HIT-01. <a href="#p2">Método de descubrimiento</a></p>
+<h2 id="p7-v1-s10">Capacidad y calendario</h2>
+<p>Los roles de las tablas son propuestos. No consta equipo asignado, disponibilidad por periodo, estimaciones del equipo ni fecha externa obligatoria. El calendario de los seis hitos queda pendiente. La secuencia permite acordar responsabilidades sin asumir una fecha de apertura.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Recurso necesario</th><th scope="col">Dato que falta para calcular disponibilidad</th><th scope="col">Quién debe concretarlo</th></tr></thead><tbody><tr><td data-campo="Recurso necesario">Producto, recepción y empleados</td><td data-campo="Dato que falta para calcular disponibilidad">Tiempo para reconstruir casos, validar el recorrido y cotejar datos. Durante el piloto, cobertura por turno para registrar correos, anulaciones e incidencias junto al trabajo habitual.</td><td data-campo="Quién debe concretarlo">Responsable del servicio y recepción acordarían capacidad por periodo, sustituciones y coste observado por petición.</td></tr><tr><td data-campo="Recurso necesario">Desarrollo y TI</td><td data-campo="Dato que falta para calcular disponibilidad">Equipo para web, backend, identidad, datos, pruebas simultáneas, accesibilidad y rendimiento. Faltan entorno, dedicación efectiva y trabajo concurrente.</td><td data-campo="Quién debe concretarlo">El equipo que asuma la entrega estimaría las historias y tareas de P4 en su propia unidad y contrastaría la carga con su disponibilidad.</td></tr><tr><td data-campo="Recurso necesario">Soporte y responsabilidad operativa</td><td data-campo="Dato que falta para calcular disponibilidad">Persona con facultades para decidir apertura, suspensión y reapertura, soporte disponible durante el uso y tiempo para revisar referencias dudosas.</td><td data-campo="Quién debe concretarlo">La organización debe designar responsable y cobertura antes de comprometer la operación del piloto.</td></tr></tbody></table></div>
+<p>Se estimará una sola vez el control de acceso compartido por los dos canales y la recuperación por referencia compartida por empleado y soporte. Se contemplarán por separado las esperas de acceso, la verificación y el esfuerzo de operación manual. Ante una limitación de capacidad se contrastará una reducción de salas elegibles que conserve el recorrido. Si hace falta cambiar un criterio aprobado, se someterá el cambio a revisión antes de rehacer la previsión. <a href="#p4">Backlog</a> y <a href="#p5">prioridades</a></p>
+<h2 id="p7-v1-s14">Qué debe comprobarse para abrir</h2>
+<p>Todas las comprobaciones están <strong>pendientes</strong>. La decisión corresponde al responsable del servicio que se designe. Cada condición esencial pendiente mantiene cerrado el ámbito afectado.</p>
+<div class="tabla" tabindex="0"><table><thead><tr><th scope="col">Condición</th><th scope="col">Evidencia que debe revisar la persona que decide</th><th scope="col">Quién la aporta</th></tr></thead><tbody><tr><td data-campo="Condición">Salas y operación cubiertas (DEP-01 a DEP-03)</td><td data-campo="Evidencia que debe revisar la persona que decide">Inventario reconciliado hasta la apertura, salas y perfiles de reserva directa, permisos acordados, turnos cubiertos y procedimiento para anotar el correo antes de contestarlo. Verificar los compromisos vigentes al cambiar de proceso.</td><td data-campo="Quién la aporta">Recepción y TI</td></tr><tr><td data-campo="Condición">Aceptación de REC-01 y REC-02</td><td data-campo="Evidencia que debe revisar la persona que decide">Resultados de HIT-03 y HIT-04 frente a RF-01 a RF-04. Comprobar respuesta, persistencia y consulta posterior para la carrera entre canales, el reintento tras corte y la anulación autorizada.</td><td data-campo="Quién la aporta">Desarrollo, producto y recepción</td></tr><tr><td data-campo="Condición">Calidad y operación (RNF-01 a RNF-05)</td><td data-campo="Evidencia que debe revisar la persona que decide">Pruebas de acceso por rol y titular, minimización y conservación según DEP-04, tareas con teclado y lector de pantalla, recuperación ante caída y rendimiento con carga acordada. Soporte demuestra cómo averigua el resultado por referencia.</td><td data-campo="Quién la aporta">TI, soporte y producto</td></tr><tr><td data-campo="Condición">Medición preparada (RF-05)</td><td data-campo="Evidencia que debe revisar la persona que decide">Verificación de TEC-03 con duplicados, solicitudes sin confirmar y solapamientos históricos. Línea base comparable por sala y canal. Acordar por escrito ventana, exposición mínima, criterios de mejora de MET-01 y MET-02 y cómo valorar el esfuerzo manual. Si MET-02 parte de cero, fijar un criterio evaluable antes de abrir.</td><td data-campo="Quién la aporta">Producto y recepción</td></tr><tr><td data-campo="Condición">Decisión y comunicación</td><td data-campo="Evidencia que debe revisar la persona que decide">Relación de salas admitidas, evidencias, incidencias pendientes y decisión expresa de apertura. Los participantes sabrán dónde comprobar una referencia y a quién dirigirse si la disponibilidad es desconocida.</td><td data-campo="Quién la aporta">Responsable del servicio y recepción</td></tr></tbody></table></div>
+<h2 id="p7-v1-s17">Incidencias, recuperación y evaluación</h2>
+<p><strong>Durante el piloto.</strong> Ante una doble confirmación, un compromiso omitido o una fuente inaccesible, recepción y soporte suspenden nuevas confirmaciones para las salas afectadas según el procedimiento acordado. Se conserva el historial, se comunica la incertidumbre y se contrastan referencias y compromisos vigentes. TI corrige el origen y repite el caso de fallo. Recepción verifica el registro reconciliado y la persona responsable autoriza la reapertura. Si el trabajo manual supera la cobertura disponible, se revisa el ámbito antes de incorporar más salas.</p>
+<p><strong>Tras la observación.</strong> En HIT-06, producto comparará las mismas salas, horarios y canales mediante las <a href="#p1">métricas de la visión</a> y las <a href="#p6">reglas aprobadas del piloto</a>. Recepción verificará la clasificación de las intervenciones y el tiempo dedicado al correo. TI reconstruirá la vigencia histórica de las reservas aunque luego se hayan anulado.</p>
+<ul><li><strong>Éxito.</strong> Con datos suficientes y conciliados, MET-01 y MET-02 cumplen los criterios previos, MET-03 es cero y la operación manual resulta sostenible. Se puede presentar para aprobación una ampliación a salas equivalentes.</li><li><strong>Evidencia contraria.</strong> Si ambos objetivos de valor quedan por debajo de lo acordado con medición suficiente, se revisa el recorrido. Si el canal manual deja compromisos fuera o se comprueba un solapamiento entre confirmaciones, se aplica la contención del ámbito afectado y se revisa la causa.</li><li><strong>Inconcluso.</strong> Una muestra insuficiente, información incompleta para medir o señales mixtas entre autonomía e intervención dejan pendiente la ampliación. Producto y recepción corrigen el problema de medición o investigan la discrepancia y acuerdan otra observación.</li></ul>
+<p><strong>Cambios de plan.</strong> Se revisarán dependencias y capacidad cuando falle una prueba, cambie una fuente de reservas o falte un rol necesario para avanzar. Si el hallazgo exige incluir salas con aprobación o integrar un registro externo, producto documentará el impacto sobre P6 y las fases afectadas y solicitará su revalidación antes de adoptar el cambio.</p>
+<h2 id="p7-v1-s22">Revisión</h2>
+<ul><li><strong>Cobertura.</strong> Se contrastaron los seis hitos con las cinco historias y los cinco trabajos técnicos seleccionados en P6. Se siguió una petición de correo desde su registro hasta el conflicto con el portal y se verificó que el plan exige contrastar las dos respuestas con la confirmación guardada.</li><li><strong>Ajuste operativo.</strong> Se incluyó un nuevo cotejo de las reservas vigentes al abrir. La revisión inicial de HIT-01 puede quedar desactualizada durante la construcción. También se adelantó la condición de tratamiento de datos al primer acceso real para reconstruir la línea base.</li><li><strong>Secuencia y viabilidad.</strong> Cada hito tiene entrada, salida observable y rol de validación. El siguiente incremento dispone de método y entregable. Faltan personas, disponibilidad, acceso y estimaciones para comprometer fechas. Los experimentos, las pruebas del producto y la decisión de apertura siguen pendientes.</li><li><strong>Cierre.</strong> P7 v1 queda en revisión para aprobación final del plan de ejecución. Las evidencias de los hitos se obtendrán durante la ejecución del proyecto.</li></ul></div>
+      </div>
+    </article></main>
+  </div>
+  <dialog aria-label="Buscar en el producto">
+    <div class="campo">
+      <span class="lupa"></span>
+      <input type="search" aria-label="Buscar" placeholder="Buscar por texto o identificador" autofocus>
+      <button aria-label="Cerrar búsqueda">×</button>
+    </div>
+    <div id="resultados" aria-live="polite"></div>
+  </dialog>
+  <script>
+    aplicarTema();
+    temaSistema.addEventListener("change", aplicarTema);
+    document.getElementById("tema").addEventListener("click", () => {
+      temaElegido = document.documentElement.dataset.tema === "oscuro" ? "claro" : "oscuro";
+      aplicarTema();
+      try { localStorage.setItem(claveTema, temaElegido); } catch {}
+    });
+
+    const buscar = document.querySelector("dialog");
+    const campo = buscar.querySelector("input");
+    const resultados = document.getElementById("resultados");
+    const menu = document.getElementById("abrir-menu");
+    const lateral = document.getElementById("lateral");
+    const fases = Array.from(document.querySelectorAll("article"));
+    const enlaces = document.querySelectorAll("#fases a");
+    let faseVisible;
+
+    function mostrarMenu(abierto) {
+      lateral.classList.toggle("abierto", abierto);
+      menu.setAttribute("aria-expanded", String(abierto));
+    }
+
+    function marcarSeccion() {
+      const indice = Array.from(faseVisible.querySelectorAll("aside a"));
+      const actual = indice.filter(a => document.getElementById(a.hash.slice(1)).getBoundingClientRect().top <= 130).pop() || indice[0];
+      for (const enlace of indice) {
+        if (enlace === actual) enlace.setAttribute("aria-current", "location");
+        else enlace.removeAttribute("aria-current");
+      }
+    }
+
+    function navegar() {
+      const destino = document.getElementById(location.hash.slice(1));
+      if (destino === document.querySelector("main")) {
+        destino.focus();
+        return;
+      }
+      faseVisible = destino?.closest("article") || document.getElementById(document.body.dataset.actual);
+      for (const fase of fases) fase.hidden = fase !== faseVisible;
+      for (const enlace of enlaces) {
+        if (enlace.hash === "#" + faseVisible.id) enlace.setAttribute("aria-current", "page");
+        else enlace.removeAttribute("aria-current");
+      }
+      if (destino && destino !== faseVisible && faseVisible.contains(destino)) {
+        destino.scrollIntoView();
+        destino.tabIndex = -1;
+        destino.focus({preventScroll: true});
+      } else {
+        window.scrollTo(0, 0);
+        if (destino) faseVisible.querySelector("h1").focus({preventScroll: true});
+      }
+      marcarSeccion();
+    }
+
+    function normalizar(texto) {
+      return texto.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function filtrar() {
+      const termino = normalizar(campo.value.trim());
+      resultados.replaceChildren();
+      for (const fase of fases) {
+        const titulo = fase.id.toUpperCase() + " · " + fase.querySelector("h1").textContent;
+        const bloques = fase.querySelectorAll(".portada p, .aviso, .base, .texto > :not(details)");
+        const bloque = Array.from(bloques).find(nodo => normalizar(nodo.innerText || nodo.textContent).includes(termino));
+        if (!bloque && !normalizar(titulo).includes(termino)) continue;
+        const enlace = document.createElement("a");
+        enlace.textContent = titulo;
+        let seccion = bloque;
+        while (seccion && !seccion.id) seccion = seccion.previousElementSibling;
+        enlace.href = "#" + (seccion?.id || fase.id);
+        const cita = document.createElement("span");
+        const texto = (bloque?.textContent || fase.querySelector(".portada p").textContent).trim();
+        const inicio = Math.max(0, normalizar(texto).indexOf(termino) - 40);
+        cita.textContent = (inicio ? "… " : "") + texto.slice(inicio, inicio + 130) + (texto.length > inicio + 130 ? "…" : "");
+        enlace.append(cita);
+        resultados.append(enlace);
+      }
+      if (!resultados.children.length) {
+        const vacio = document.createElement("p");
+        vacio.textContent = "Sin coincidencias en las fases disponibles.";
+        resultados.append(vacio);
+      }
+    }
+
+    function abrirBusqueda() {
+      mostrarMenu(false);
+      campo.value = "";
+      filtrar();
+      buscar.showModal();
+    }
+
+    menu.addEventListener("click", () => mostrarMenu(!lateral.classList.contains("abierto")));
+    document.querySelector(".buscar").addEventListener("click", abrirBusqueda);
+    document.getElementById("imprimir").addEventListener("click", () => window.print());
+    buscar.querySelector("button").addEventListener("click", () => buscar.close());
+    campo.addEventListener("input", filtrar);
+    document.addEventListener("keydown", evento => {
+      if (evento.key === "Escape") {
+        mostrarMenu(false);
+        if (buscar.open) {
+          evento.preventDefault();
+          buscar.close();
+        }
+      }
+      if (evento.key === "/" && !buscar.open && !evento.metaKey && !evento.ctrlKey) {
+        evento.preventDefault();
+        abrirBusqueda();
+      }
+      if (evento.key === "Enter" && evento.target === campo) resultados.querySelector("a")?.click();
+    });
+    document.addEventListener("click", evento => {
+      const enlace = evento.target.closest("a");
+      if (enlace) {
+        if (buscar.open) buscar.close();
+        mostrarMenu(false);
+        if (enlace.hash && enlace.hash === location.hash) navegar();
+      } else if (!lateral.contains(evento.target) && !menu.contains(evento.target)) {
+        mostrarMenu(false);
+      }
+    });
+    window.addEventListener("hashchange", navegar);
+    window.addEventListener("scroll", marcarSeccion, {passive: true});
+    document.documentElement.classList.add("js");
+    navegar();
+  </script>
+</body>
+</html>
